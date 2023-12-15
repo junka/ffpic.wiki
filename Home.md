@@ -30,6 +30,10 @@ Lesson13: hevc spec, how to read and how to parse
 
 Lesson14: hevc spec, one by one function for decoding
 
-Lesson15: simple SIMD acceleration for decoding
+Lesson15: hevc spec, put all staff together to make it work
+
+Lesson16: simple SIMD acceleration for decoding and performance debug
+
+Lesson17: ai codec
 
 ...
