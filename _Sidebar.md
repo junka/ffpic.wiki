@@ -1,5 +1,5 @@
 * [Home](Home)
-  * [Lesson1](Home/Lesson1: Intro, about pixel display and image formats)
+  * [Lesson1](Home/Lesson1)
 * Legacy formats
   * [Lesson2](Legacy-formats/Lesson2)
   * [Lesson3](Legacy-formats/Lesson3)
