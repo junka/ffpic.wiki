@@ -34,6 +34,8 @@ Lesson15: hevc spec, put all staff together to make it work
 
 Lesson16: simple SIMD acceleration for decoding and performance debug
 
-Lesson17: ai codec
+Lesson17: GPU acceleration: OpenCL
+
+Lesson18: AI codec
 
 ...
