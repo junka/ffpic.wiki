@@ -32,6 +32,19 @@ YpixelsPerM | 4 bytes | 002Ah | vertical resolution: Pixels/meter
 Colors Used | 4 bytes | 002Eh | Number of actually used colors. For a 8-bit / pixel bitmap this will be 100h or 256.
 Important Colors | 4 bytes | 0032h | Number of important colors
 
+ColorTable | 4 * NumColors bytes | 0036h | present only if Info.BitsPerPixel less than 8  colors should be ordered by importance
+-- | -- | -- | --
+
+
+If Color table present， it contains color entry like below
+
+
+Red | 1 byte |   | Red intensity
+-- | -- | -- | --
+Green | 1 byte |   | Green intensity
+Blue | 1 byte |   | Blue intensity
+reserved | 1 byte |   | unused (=0)
+
 
 <h2>Bits Per Pixel Field</h2>
 
