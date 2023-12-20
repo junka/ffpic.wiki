@@ -1,4 +1,5 @@
-First we need to parse the BMP format, see [BMP](BMP-format)
+First we need to parse the BMP format, see [BMP](BMP-format) for format infomation.
+
 Header 14 bytes
 
 ```
