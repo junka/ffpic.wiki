@@ -40,14 +40,8 @@ Well, for now it is good enough to parse the data from sample.bmp
 
     for (int i = upper; i >= bottom; i += delta) {
         for(int j = 0; j < p->width; j ++) {
-            uint8_t px, pxlo;
-            if (b->dib.bit_count == 8) {
-                px = fgetc(f);
-            } else if (b->dib.bit_count == 4) {
-                px = fgetc(f);
-                pxlo = px & 0xF;
-                px = (px >> 4) & 0xF;
-            }
+            uint8_t px = fgetc(f);
+            //when the image have color palette, lookup the color table.
             struct bmp_color_entry *clr = b->palette + px;
             b->data[p->pitch * i + j * p->depth / 8] = clr->blue;
             b->data[p->pitch * i + j * p->depth / 8 + 1] = clr->green;
@@ -58,6 +52,11 @@ Well, for now it is good enough to parse the data from sample.bmp
         }
     }
 ```
+That's it, we now have the pixels in the data array. Now we can feed the pixels to some module to display.
+In case we have different bmp files with different depth or compression, the code should be modified accordingly.
 
-
+---
 SDL2 is what we can use to easily draw picture.
+
+
+
