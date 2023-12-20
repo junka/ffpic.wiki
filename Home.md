@@ -2,7 +2,7 @@ Welcome to the ffpic wiki!
 
 A plan on the whole project.
 
-Lesson1: A brief introduction to images and pixel display
+[Lesson1: A brief introduction to images and pixel display](Lesson1)
 
 Lesson2: simple parse and SDL code to draw BMP picture
 
