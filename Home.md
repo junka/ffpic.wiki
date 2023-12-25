@@ -36,6 +36,6 @@ Lesson16: simple SIMD acceleration for decoding and performance debug
 
 Lesson17: GPU acceleration with simple OpenCL example
 
-Lesson18: AI codec
+Lesson18: landing on encoder, topics on AI codec
 
 ...
