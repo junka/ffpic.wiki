@@ -8,7 +8,7 @@ A plan on the whole project.
 
 Lesson3: RLE compression for BMP
 
-Lesson4: PNG and lz77
+[Lesson4: PNG and lz77](Lesson2)
 
 Lesson5: GIF and lzw
 
