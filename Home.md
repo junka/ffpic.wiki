@@ -1,4 +1,4 @@
-Welcome to the ffpic wiki!
+Welcome to the ffpic wiki! Be my Little Yellow Duck.
 
 A plan on the whole project.
 
