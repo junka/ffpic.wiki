@@ -35,9 +35,28 @@ Some people may know .tga, .tiff, .pnm, .icon, .svg.
 
 Usually a format would contain two parts. Uncompressed metadata and compressed pixel data. Metadata will tell us some basic information about the image, like height, width, color palette. Compressed pixels are the real data we should decompress and display.
 
-The most important part for image format is the compression. 
+The most important part for image format is the **compression**. 
 
-Modern images formats follow what jpeg starts. Both WebP, Heif are almost doing the same thing but using different tech in some small parts. They could differ in block size, transform or split size, predication algorithm, filter algorithm. But the process for decoding and even encoding is the same.
+Modern images formats follow what jpeg starts. 
+
+As for encoding, the process is 
+- color space transform
+- downsampling
+- divide into blocks 8*8
+- DCT
+- quantization
+- huffman encoding (entropy encoding)
+
+As for decoding, the process is reverted
+- huffman decoding
+- de-quantization
+- IDCT
+- merge and up sampling
+- color space transform
+
+We will follow the process to decode one jpg image file.
+
+Both WebP, Heif are almost doing the same thing but using different technique in some parts here and there. They could differ in block size, transform or split size, more predication algorithm and filter algorithm. But the process for decoding and encoding is the same.
 
 ---
 
