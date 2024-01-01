@@ -59,5 +59,119 @@ In case we have different bmp files with different depth or compression, the cod
 ---
 SDL2 is what we can use to easily draw picture.
 
+A fully simple sample to render bmp picture is below.
+
+```
+#include <stdio.h>
+#include <stdlib.h>
+#include <stdbool.h>
+
+#include <SDL.h>
+
+
+#include <stdint.h>
+
+#pragma pack(push, 2)
+
+struct bmp_file_header {
+    uint16_t signature;
+    uint32_t filesize;
+    uint32_t rsd;
+    uint32_t offset;
+};
+
+struct bmp_info_header {
+    uint32_t size;
+    uint32_t width;
+    uint32_t height;
+    uint16_t planes;
+    uint16_t bitsperpixels;
+    uint32_t compression;
+    uint32_t image_size;
+    uint32_t resolution_x;
+    uint32_t resolution_y;
+    uint32_t color_used;
+    uint32_t color_important;
+};
+
+#pragma pack(pop)
+
+uint8_t* load_bmp(FILE *fp)
+{
+    struct bmp_file_header fh;
+    int len = fread(&fh, sizeof(fh), 1, fp);
+    if (len < 1) {
+        return NULL;
+    }
+    printf("%C%C\n", fh.signature&0xFF, fh.signature>>8);
+    printf("file size %d\n", fh.filesize);
+    struct bmp_info_header info;
+    fread(&info, sizeof(info), 1, fp);
+    printf("width %d, height %d, depth %d\n",info.width, info.height, info.bitsperpixels);
+    printf("color used %d\n", info.color_used);
+    printf("image size %d\n", info.image_size);
+    fseek(fp, fh.offset, SEEK_SET);
+    int up;
+    int pitch = ((((info.width * 3) << 2) + 3) >> 2); // agligned by four bytes
+
+    uint8_t *data = malloc(info.height * pitch);
+    for (int y = 0; y < info.height; y++) {
+        fread(data + (info.height-y)*pitch, pitch, 1, fp);
+    }
+    return data;
+}
+
+void display_bmp(uint8_t *data, int width, int height)
+{
+    int ret = SDL_Init(SDL_INIT_EVERYTHING);
+    if (ret == -1) {
+        return;
+    }
+
+    SDL_Window *w = SDL_CreateWindow("show", SDL_WINDOWPOS_UNDEFINED,
+                                     SDL_WINDOWPOS_UNDEFINED, 640, 480,
+                                     SDL_WINDOW_SHOWN | SDL_WINDOW_RESIZABLE);
+
+    SDL_Renderer *r = SDL_CreateRenderer(
+        w, -1, SDL_RENDERER_ACCELERATED | SDL_RENDERER_PRESENTVSYNC);
+    // SDL_Texture *t =SDL_CreateTexture(r, SDL_PIXELFORMAT_YV12, SDL_TEXTUREACCESS_STATIC,
+    //         width, height);
+
+    // SDL_SetRenderTarget(r, t);
+    SDL_SetRenderDrawBlendMode(r, SDL_BLENDMODE_BLEND);
+    
+    SDL_RenderClear(r);
+    int pitch = ((((width * 3) << 2) + 3 )>> 2); //agligned by four bytes
+    SDL_Surface *s = SDL_CreateRGBSurfaceWithFormatFrom(data, width, height, 24, pitch,
+                                       SDL_PIXELFORMAT_BGR24);
+    SDL_Texture *t = SDL_CreateTextureFromSurface(r, s);
+    SDL_SetRenderTarget(r, t);
+    SDL_RenderCopy(r, t, NULL, NULL);
+    SDL_RenderPresent(r);
+    bool quit = false;
+    while (!quit) {
+        SDL_Event e;
+        while(SDL_PollEvent(&e)) {
+            if (e.type == SDL_KEYDOWN) {
+                quit = true;
+                break;
+            }
+        };
+    }
+}
+
+int
+main(int argc, const char *argv[])
+{
+    FILE *f = fopen(argv[1], "rb");
+    uint8_t *data = load_bmp(f);
+    fclose(f);
+
+    display_bmp(data, 640, 426);
+
+    free(data);
+    return 0;
+}
+```
 
 
