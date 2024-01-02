@@ -6,7 +6,7 @@ A plan on the whole project.
 
 [Lesson2: simple parse and SDL code to draw BMP picture](Lesson2)
 
-Lesson3: RLE compression for BMP
+[Lesson3: RLE compression for BMP](Lesson3)
 
 [Lesson4: PNG and lz77](Lesson2)
 
