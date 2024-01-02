@@ -112,7 +112,7 @@ uint8_t* load_bmp(FILE *fp)
     printf("image size %d\n", info.image_size);
     fseek(fp, fh.offset, SEEK_SET);
     int up;
-    int pitch = ((((info.width * 3) << 2) + 3) >> 2); // agligned by four bytes
+    int pitch = (((info.width * 3 + 3) >> 2) << 2); // agligned by four bytes
 
     uint8_t *data = malloc(info.height * pitch);
     for (int y = 0; y < info.height; y++) {
@@ -141,7 +141,7 @@ void display_bmp(uint8_t *data, int width, int height)
     SDL_SetRenderDrawBlendMode(r, SDL_BLENDMODE_BLEND);
     
     SDL_RenderClear(r);
-    int pitch = ((((width * 3) << 2) + 3 )>> 2); //agligned by four bytes
+    int pitch = (((width * 3 + 3) >> 2)<< 2); //agligned by four bytes
     SDL_Surface *s = SDL_CreateRGBSurfaceWithFormatFrom(data, width, height, 24, pitch,
                                        SDL_PIXELFORMAT_BGR24);
     SDL_Texture *t = SDL_CreateTextureFromSurface(r, s);
