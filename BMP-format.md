@@ -97,7 +97,7 @@ Second byte value | Meaning
 <p>When a <strong>delta</strong> is specified, the <strong>2 bytes following</strong> the escape value contain unsigned values indicating the <strong>horizontal and vertical offsets</strong> of the next pixel relative to the current position.</p>
 <p>In <strong>absolute mode</strong>, the <strong>first</strong> <strong>byte is zero</strong>, and the <strong>second byte</strong> is a value in the range 0x03 through 0xFF. The second byte represents the <strong>number of bytes that follow</strong>, each of which contains the <strong>color index</strong> of a single pixel. In absolute mode, each run is aligned on a word boundary.</p>
 <p>The following example shows the hexadecimal contents of an 8-bit compressed bitmap.</p>
-<p><code>03 04 05 06 00 03 45 56 67 00 02 78 00 02 05 01    02 78 00 00 09 1E 00 01</code></p>
+<p><code>03 04 05 06 00 03 45 56 67 00 02 78 00 02 05 01 02 78 00 00 09 1E 00 01</code></p>
 <p>This bitmap is interpreted as follows:</p>
 <ul>
 <li>03 04: Encoded mode, specifying 3 pixels with the value 0x04.</li>
