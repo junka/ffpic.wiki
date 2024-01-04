@@ -10,8 +10,10 @@
 
 <p><strong>Header</strong>                14 bytes                       Windows Structure: BITMAPFILEHEADER</p>
 
+
+Field | Length | Offset | Meaning
+--- | --- | --- | ---
 Signature | 2 bytes | 0000h | 'BM'
--- | -- | -- | --
 FileSize | 4 bytes | 0002h | File size in bytes
 reserved | 4 bytes | 0006h | unused (=0)
 DataOffset | 4 bytes | 000Ah | Offset from beginning of file to the beginning of the bitmap data
@@ -19,8 +21,10 @@ DataOffset | 4 bytes | 000Ah | Offset from beginning of file to the beginning of
 
 <p><strong>InfoHeader</strong>             40 bytes                     Windows Structure: BITMAPINFOHEADER</p>
 
+
+Field | Length | Offset | Meaning
+--- | --- | --- | ---
 Size | 4 bytes | 000Eh | Size of InfoHeader =40
--- | -- | -- | --
 Width | 4 bytes | 0012h | Horizontal width of bitmap in pixels
 Height | 4 bytes | 0016h | Vertical height of bitmap in pixels
 Planes | 2 bytes | 001Ah | Number of Planes (=1)
@@ -32,15 +36,19 @@ YpixelsPerM | 4 bytes | 002Ah | vertical resolution: Pixels/meter
 Colors Used | 4 bytes | 002Eh | Number of actually used colors. For a 8-bit / pixel bitmap this will be 100h or 256.
 Important Colors | 4 bytes | 0032h | Number of important colors
 
-ColorTable | 4 * NumColors bytes | 0036h | present only if Info.BitsPerPixel less than 8  colors should be ordered by importance
+If color_used greater than 0, we will have color table
+
+Field | Length | Offset | Meaning
 -- | -- | -- | --
+ColorTable | 4 * NumColors bytes | 0036h | present only if Info.BitsPerPixel less than 8  colors should be ordered by importance
+
 
 
 If Color table present， it contains color entry like below
 
-
-Red | 1 byte |   | Red intensity
+Field | Length | | Meaning
 -- | -- | -- | --
+Red | 1 byte |   | Red intensity
 Green | 1 byte |   | Green intensity
 Blue | 1 byte |   | Blue intensity
 reserved | 1 byte |   | unused (=0)
@@ -59,7 +67,11 @@ Value | Description
 
 <!-- notionvc: cd4f1b9a-3d91-4348-b46e-d90621b18143 -->
 
-<p>Additional Info</p>
+
+
+---
+
+<p>Note: Additional Info</p>
 <p>Each scan line is zero padded to the nearest 4-byte boundary. If the image has a width that is not divisible by four, say, 21 bytes, there would be 3 bytes of padding at the end of every scan line.</p>
 <p>Scan lines are stored bottom to top instead of top to bottom.</p>
 <p>RGB values are stored backwards i.e. BGR.</p>
