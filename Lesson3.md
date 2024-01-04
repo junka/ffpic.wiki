@@ -83,7 +83,7 @@ else if n == 0:
         read 1 byte as right shift in image
         read 1 byte as down shift in image
     else:
-        absolute mode, read (c+1)/2 bytes and each split to and hi and lo as pixels
+        absolute mode, read (c+1)/2 bytes and split each to hi and lo as pixels
         read (4 - ((c+1)/2) % 4) % 4 bytes so aligned to 4 bytes
 
 ```
