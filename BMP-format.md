@@ -70,7 +70,9 @@ Value | Description
 
 ---
 
-<p>Encoded mode involves two bytes. If the first byte of a pair is <strong>greater than zero</strong>, it specifies the number of consecutive pixels to be drawn using the color index that is contained in the second byte.</p>
+run-length encoded format uses two modes: **encoded mode** and **absolute mode**.
+
+<p><strong>Encoded mode</strong> involves two bytes. If the first byte of a pair is <strong>greater than zero</strong>, it specifies the number of consecutive pixels to be drawn using the color index that is contained in the second byte.</p>
 <p>If the <strong>first byte of a pair is zero and the second byte is 0x02 or less,</strong> the second byte is an escape value that can denote the end of a line, the end of the bitmap, or a relative pixel position, as follows.</p>
 
 Second byte value | Meaning
