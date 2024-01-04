@@ -1,4 +1,3 @@
----
 - Claim no rights on posts. CC @junka
 - Fun with low level details. 
 - Fill an issue if you like.
