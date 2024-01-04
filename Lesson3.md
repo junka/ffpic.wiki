@@ -18,156 +18,73 @@ However for a bmp, it could use RLE for compression.
 
 For a bmp with palette, especially when it is a greyscale picture. The pixels data is the index number of color table entries.
 
-see the last part of [BMP](https://github.com/junka/ffpic/wiki/BMP-format). encode mode needs two bytes.
+For RLE in bmp format, see the last part of [BMP](https://github.com/junka/ffpic/wiki/BMP-format). 
 
-decode it like below
+For 8 bit RLE pseudo code is like:
+```
+read first byte as n
+if n > 0:
+    read 1 byte and repeat it as pixels
+else if n == 0:
+    read 1 byte as c
+    if c == 0:
+        end of line
+    else if c == 1:
+        end of image
+    else if c == 2:
+        read 1 byte as right shift in image
+        read 1 byte as down shift in image
+    else:
+        absolute mode, read c bytes and each as one pixel
+        read (4 - c % 4) % 4 bytes so aligned to 4 bytes
 ```
 
-int RLE8_decode(uint8_t *data)
-{
-    static int buffer_len = 0;
-    static uint8_t buffer[256];
-    static int n = 0;
-    if (data)
-        buffer[buffer_len++] = *data;
+decode it like below
 
-    if (buffer_len < 2) {
-        return -1; /* buffering*/
-    }
-    uint8_t first = buffer[0];
-    uint8_t second = buffer[1];
-    if (first == 0) {
-        if (second > 2 && buffer_len < second + 4 - second % 4 + 2) {
-            return -1; /* buffering */
-        } else if (second == 2 && buffer_len < 4) {
-            return -1;
-        }
-    }
+```
 
-    if (first > 0) {
-        /* Encoded Mode */
-        if (n == 0) {
-            n = first;
-        }
-        n --;
-        if (n == 0) {
-            buffer_len = 0;
-        }
-        return second;
-    }
+```
+---
+For RLE 4bit compression, it also uses encoded and absolute modes. 
 
-    /* Absolute Mode */
-    if (second > 2) {
-        if (n == 0) {
-            n = second;
-        }
-        n --;
-        if (n == 0) {
-            buffer_len = 0;
-        }
-        return buffer[1 + second - n];
-    }
+In **encoded mode**, the first byte of the pair contains the number of pixels to be drawn using the color indexes in the second byte. **The second byte contains two color indexes**, one in its high-order nibble (that is, its low-order four bits) and one in its low-order nibble. The first of the pixels is drawn using the color specified by the high-order nibble, the second is drawn using the color in the low-order nibble, the third is drawn with the color in the high-order nibble, and so on, until all the pixels specified by the first byte have been drawn.
 
-    /* escape */
-    switch (second) {
-        case 0:
-            /* end of line */
-            buffer_len = 0;
-            return -257;
-        case 1:
-            /* end of bitmap */
-            buffer_len = 0;
-            return -258;
-        case 2:
-            if (n == 0)
-                n = 2;
-            /*  delta */
-            n --;
-            if (n == 0) {
-                buffer_len = 0;
-            }
-            return - buffer[1+ 2 - n];
-        default:
-            break;
-    }
-    return -1;
-}
+In **absolute mode**, the first byte contains zero, the second byte contains the number of color indexes that follow, and subsequent bytes contain color indexes in their high- and low-order nibbles, one color index for each pixel. In absolute mode, each run must be aligned on a word boundary. The end-of-line, end-of-bitmap, and delta escapes also apply to BI_RLE4.
 
 
-int RLE4_decode(uint8_t *data)
-{
-    static int buffer_len = 0;
-    static uint8_t buffer[256];
-    static int n = 0;
-    if (data)
-        buffer[buffer_len++] = *data;
+An example is  ```03 04 05 06 00 06 45 56 67 00 04 78 00 02 05 01 04 78 00 00 09 1E 00 01```
+This bitmap is interpreted as follows:
 
-    if (buffer_len < 2) {
-        return -1; /* buffering*/
-    }
+- 03 04: Encoded mode, specifying 3 pixels with the value in 0x04, the pixels are 0, 4, 0.
+- 05 06: Encoded mode, specifying 5 pixels with the value in 0x06, the pixels are 0, 6, 0, 6, 0
+- 00 06 45 56 67 00: Absolute mode, specifying 6 pixels with the values 4, 5, 5, 6, 6, 7 padded to a word boundary.
+- 04 78: Encoded mode, specifying 4 pixels with the value in 0x78. the pixels are 7, 8, 7, 8
+- 00 02 05 01: Encoded mode, specifying a new relative position 5 pixels to the right and 1 line down.
+- 04 78: Encoded mode, specifying 4 pixels with the value in 0x78, the pixels are 7, 8, 7, 8
+- 00 00: Encoded mode, specifying the end of a line.
+- 09 1E: Encoded mode, specifying 9 pixels with the value in 0x1E, the pixels are 1 E 1 E 1 E 1 E 1
+- 00 01: Encoded mode, specifying the end of the bitmap.
 
-    uint8_t first = buffer[0];
-    uint8_t second = buffer[1];
-    uint8_t second_h = buffer[1] >> 4;
-    uint8_t second_l = buffer[1] & 0xf;
 
-    if (first == 0) {
-        if (second > 2 && buffer_len < second/2 + 4 - (second/2) % 4 + 2) {
-            return -1; /* buffering */
-        } else if (second == 2 && buffer_len < 4) {
-            return -1;
-        }
-    }
 
-    if (first > 0) {
-        /* Encoded Mode */
-        if (n == 0) {
-            n = first;
-        }
-        n --;
-        if (n == 0) {
-            buffer_len = 0;
-        }
-        return (first - n) % 2 ? second_h : second_l;
-    }
+For 4 bit RLE pseudo code is like:
 
-    /* Absolute Mode */
-    if (second > 2) {
-        if (n == 0) {
-            n = second;
-        }
-        n --;
-        if (n == 0) {
-            buffer_len = 0;
-        }
-        return (buffer[1 + (second - n)/2 + (second - n) % 2] >> 4 * ((second - n) % 2))& 0xF;
-    }
-
-    /* escape */
-    switch (second) {
-        case 0:
-            /* end of line */
-            buffer_len = 0;
-            return -257;
-        case 1:
-            /* end of bitmap */
-            buffer_len = 0;
-            return -258;
-        case 2:
-            if (n == 0)
-                n = 2;
-            /*  delta */
-            n --;
-            if (n == 0) {
-                buffer_len = 0;
-            }
-            return - buffer[1+ 2 - n];
-        default:
-            break;
-    }
-
-    return -1;
-}
+```
+read first byte as n
+if n > 0:
+    read 1 byte split to and hi and lo, and repeat it as pixels in turn
+else if n == 0:
+    read 1 byte as c
+    if c == 0:
+        end of line
+    else if c == 1:
+        end of image
+    else if c == 2:
+        read 1 byte as right shift in image
+        read 1 byte as down shift in image
+    else:
+        absolute mode, read (c+1)/2 bytes and each split to and hi and lo as pixels
+        read (4 - ((c+1)/2) % 4) % 4 bytes so aligned to 4 bytes
 
 ```
 
