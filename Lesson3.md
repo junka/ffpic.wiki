@@ -43,6 +43,60 @@ decode it like below
 
 ```
 
+void RLE8_decode(uint8_t *com, int len, uint8_t *data, int pitch, int height,
+                 struct color_table_entry *ct) {
+    int p = 0;
+    int y = height ? height -1 : 0;
+    int x = 0;
+    int delta = height ? -1: 1;
+    while (p < len) {
+        uint8_t n = com[p++];
+        if (n > 0) {
+            uint8_t px = com[p++];
+            for (int i = 0; i < n; i++) {
+                data[y * pitch + x * 4] = ct[px].blue;
+                data[y * pitch + x * 4 + 1] = ct[px].green;
+                data[y * pitch + x * 4 + 2] = ct[px].red;
+                data[y * pitch + x * 4 + 3] = 0xFF;
+                printf("%02x ", px);
+                x ++;
+                if (x * 4 >= pitch) {
+                    x = 0;
+                    y+= delta;
+                }
+            }
+        } else {
+            uint8_t c = com[p++];
+            if (c == 0) {
+                printf("\n");
+                y+= delta;
+                x = 0;
+            } else if (c == 1) {
+                return;
+            } else if (c == 2) {
+                x += com[p++];
+                y += com[p++]* delta;
+            } else {
+                for (int i = 0; i < c; i++) {
+                    uint8_t px = com[p++];
+                    data[y * pitch + x * 4] = ct[px].blue;
+                    data[y * pitch + x * 4 + 1] = ct[px].green;
+                    data[y * pitch + x * 4 + 2] = ct[px].red;
+                    data[y * pitch + x * 4 + 3] = 0xFF;
+                    printf("%02x ", px);
+                    x++;
+                    if (4 *x >= pitch) {
+                        x = 0;
+                        y+= delta;
+                    }
+                }
+                for (int i = 0; i < (4 - c % 4) % 4; i++) {
+                    p++;
+                }
+            }
+        }
+    }
+}
 ```
 ---
 For RLE 4bit compression, it also uses encoded and absolute modes. 
