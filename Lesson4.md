@@ -2,10 +2,9 @@ see [PNG spec](https://www.w3.org/TR/2003/REC-PNG-20031110/)
 
 Try not to repeat the PNG spec here.
 
-# format structrue
+# format structure
 
-The PNG datastream consists of a PNG signature (see 5.2: [PNG signature](https://www.w3.org/TR/2003/REC-PNG-20031110/#5PNG-file-signature)) followed by a sequence of chunks (see clause 11: [Chunk specifications](https://www.w3.org/TR/2003/REC-PNG-20031110/#11Chunks)). Each chunk has a chunk type which specifies its function.
-
+The PNG data stream consists of a PNG signature (see 5.2: [PNG signature](https://www.w3.org/TR/2003/REC-PNG-20031110/#5PNG-file-signature)) followed by a sequence of chunks (see clause 11: [Chunk specifications](https://www.w3.org/TR/2003/REC-PNG-20031110/#11Chunks)). Each chunk has a chunk type which specifies its function.
 
 The first eight bytes of a PNG datastream always contain the following (decimal) values:
 
@@ -29,6 +28,10 @@ Colour type | 1 byte
 Compression method | 1 byte
 Filter method | 1 byte
 Interlace method | 1 byte
+
+
+All png integers are in network byte orders. [byteorder](https://www.w3.org/TR/2003/REC-PNG-20031110/#7Integers-and-byte-order)
+
 
 Won't list all. parse the structure like
 ```
