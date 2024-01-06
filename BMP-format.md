@@ -48,9 +48,9 @@ If Color table present， it contains color entry like below
 
 Field | Length | | Meaning
 -- | -- | -- | --
-Red | 1 byte |   | Red intensity
+Blue | 1 byte |   | Red intensity
 Green | 1 byte |   | Green intensity
-Blue | 1 byte |   | Blue intensity
+Red | 1 byte |   | Blue intensity
 reserved | 1 byte |   | unused (=0)
 
 
