@@ -77,6 +77,7 @@ For lz77 algorithm， the paper is _A Universal Algorithm for Sequential Data Co
 
 LZ77 maintains a sliding window during compression. A quick reference from [wiki](https://en.wikipedia.org/wiki/LZ77_and_LZ78)
 
+LZ77 preseudo code
 ```
 while input is not empty do
     match := longest repeated occurrence of input that begins in window
