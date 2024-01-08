@@ -56,12 +56,84 @@ Won't list all. parse the structure like
                 break;
             case CHARS2UINT("IDAT"):
 
+            ...
+
 ```
+
+In a PNG file, the concatenation of the contents of all the IDAT chunks makes up a zlib datastream.
+
 
 # decompress
 PNG compression method 0 is deflate/inflate compression with a sliding window (which is an upper bound on the distances appearing in the deflate stream) of at most 32768 bytes. Deflate compression is an LZ77 derivative.
 
 We can use libz to uncompress the iDAT segments. Or we should write a simple lz77 decoder.
+
+For lz77 algorithm， the paper is _A Universal Algorithm for Sequential Data Compression_
+
+LZ77 maintains a sliding window during compression. A quick reference from [wiki](https://en.wikipedia.org/wiki/LZ77_and_LZ78)
+
+```
+while input is not empty do
+    match := longest repeated occurrence of input that begins in window
+    
+    if match exists then
+        d := distance to start of match
+        l := length of match
+        c := char following match in input
+    else
+        d := 0
+        l := 0
+        c := first char of input
+    end if
+    
+    output (d, l, c)
+    
+    discard l + 1 chars from front of window
+    s := pop l + 1 chars from front of input
+    append s to back of window
+repeat
+```
+
+PNG will use a LZ77 derivative. see [deflate](https://www.w3.org/TR/PNG-Compression.html)
+
+### see [ZLIB Compressed Data Format Specification](https://www.ietf.org/rfc/rfc1950.txt)
+
+```
+	  0   1
+         +---+---+
+         |CMF|FLG|   (more-->)
+         +---+---+
+(if FLG.FDICT set)
+
+           0   1   2   3
+         +---+---+---+---+
+         |     DICTID    |   (more-->)
+         +---+---+---+---+
+
+         +=====================+---+---+---+---+
+         |...compressed data...|    ADLER32    |
+         +=====================+---+---+---+---+
+```
+CMF (Compression Method and flags):
+
+  * bits 0 to 3  CM     Compression method(CM = 8 denotes the "deflate" compression method with a window size up to 32K. )
+  * bits 4 to 7  CINFO  Compression info (For CM = 8, CINFO is the base-2 logarithm of the LZ77 window size, minus eight (CINFO=7 indicates a 32K window size). 
+
+FLG (FLaGs)
+
+  - bits 0 to 4  FCHECK  check bits for CMF and FLG (must be (CMF * 256 + FLG))
+  - bit  5       FDICT   preset dictionary (tell us if DICTID in other words preset dictionary exists, PNG did not require)
+  - bits 6 to 7  FLEVEL  compression level (not needed for decompression; it is there to indicate if recompression might be worthwhile.)
+
+
+So we will have to read 2 bytes header and 4 tailer for PNG iDAT stream. The rest data is in deflate compressed data.
+
+### see [DEFLATE Compressed Data Format Specification](https://www.ietf.org/rfc/rfc1951.txt)
+
+
+
+
+
 
 # Filtering
 
