@@ -136,8 +136,43 @@ So we will have to read 2 bytes header and 4 tailer for PNG iDAT stream. The res
 
 ### see [DEFLATE Compressed Data Format Specification](https://www.ietf.org/rfc/rfc1951.txt)
 
+```
+Each block of compressed data begins with 3 header bits containing the following data:
+    first bit       BFINAL  (set if and only if this is the last block of the data set)
+    next 2 bits     BTYPE   (specifies how the data are compressed)
+            00 - no compression
+            01 - compressed with fixed Huffman codes
+            10 - compressed with dynamic Huffman codes
+            11 - reserved (error)
+    
+```
 
+```
+    do
+        read block header from input stream.
+        if stored with no compression
+            skip any remaining bits in current partially processed byte
+            read LEN and NLEN (see next section)
+            copy LEN bytes of data to output
+        otherwise
+            if compressed with dynamic Huffman codes
+                read representation of code trees
+            loop (until end of block code recognized)
+                decode literal/length value from input stream
+                if value < 256
+                    copy value (literal byte) to output stream
+                otherwise
+                    if value = end of block (256)
+                        break from loop
+                    otherwise (value = 257..285)
+                        decode distance from input stream
 
+                        move backwards distance bytes in the output
+                        stream, and copy length bytes from this
+                        position to the output stream.
+            end loop
+    while not last block
+```
 
 
 
