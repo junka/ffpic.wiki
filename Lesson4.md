@@ -61,7 +61,7 @@ Won't list all. parse the structure like
         fread(&chunk_type, 1, sizeof(uint32_t), f);
         length = ntohl(length);
     }
-
+    fread(&crc, 1, sizeof(uint32_t), f);
 
 ```
 
@@ -175,11 +175,31 @@ Each block of compressed data begins with 3 header bits containing the following
 ```
 
 
+So here we have one more step left to display the data.
 
-# Filtering
+# [Filter](https://www.w3.org/TR/2003/REC-PNG-20031110/#9FtIntro)
 
 This needs a little more work to understand the PNG scan lines.
 
-PNG allows for a number of filter methods. All the reduced images in an interlaced image shall use a single filter method. Only filter method 0 is defined by this International Standard.
+PNG allows for a number of filter methods. Only filter method 0 is defined by this International Standard.
+Filter method 0 provides a set of five filter types, and individual scanlines in each reduced image may use different filter types.
 
+
+Type | Name | Filter Function | Reconstruction Function
+-- | -- | -- | --
+0 | None | Filt(x) = Orig(x) | Recon(x) = Filt(x)
+1 | Sub | Filt(x) = Orig(x) - Orig(a) | Recon(x) = Filt(x) + Recon(a)
+2 | Up | Filt(x) = Orig(x) - Orig(b) | Recon(x) = Filt(x) + Recon(b)
+3 | Average | Filt(x) = Orig(x) - floor((Orig(a) + Orig(b)) / 2) | Recon(x) = Filt(x) + floor((Recon(a) + Recon(b)) / 2)
+4 | Paeth | Filt(x) = Orig(x) - PaethPredictor(Orig(a), Orig(b), Orig(c)) | Recon(x) = Filt(x) + PaethPredictor(Recon(a), Recon(b), Recon(c))
+
+* a	the byte corresponding to x in the pixel immediately before the pixel containing x (or the byte immediately before x, when the bit depth is less than 8);
+* b	the byte corresponding to x in the previous scanline;
+* c	the byte corresponding to b in the pixel immediately before the pixel containing b (or the byte immediately before b, when the bit depth is less than 8).
+
+For all filters, the bytes "to the left of" the first pixel in a scanline shall be treated as being zero. For filters that refer to the prior scanline, the entire prior scanline and bytes "to the left of" the first pixel in the prior scanline shall be treated as being zeroes for the first scanline of a reduced image.
+
+```
+
+```
 
