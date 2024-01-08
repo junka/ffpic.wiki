@@ -41,22 +41,27 @@ Won't list all. parse the structure like
     length = ntohl(length);
 
     while(length && chunk_type != CHARS2UINT("IEND")) {
-        crc32 = init_crc32((uint8_t*)&chunk_type, sizeof(uint32_t));
         switch (chunk_type) {
             case CHARS2UINT("IHDR"):
                 fread(&b->ihdr, 1, sizeof(struct png_ihdr), f);
-                crc32 = update_crc(crc32, (uint8_t *)&b->ihdr, sizeof(struct png_ihdr));
                 b->ihdr.width = ntohl(b->ihdr.width);
                 b->ihdr.height = ntohl(b->ihdr.height);
                 break;
             case CHARS2UINT("PLTE"):
                 b->palette = malloc(length);
                 fread(b->palette, sizeof(struct color), length/sizeof(struct color), f);
-                crc32 = update_crc(crc32, (uint8_t *)b->palette, length);
                 break;
             case CHARS2UINT("IDAT"):
 
             ...
+        }
+        
+        fread(&crc, 1, sizeof(uint32_t), f);
+        fread(&length, 1, sizeof(uint32_t), f);
+        fread(&chunk_type, 1, sizeof(uint32_t), f);
+        length = ntohl(length);
+    }
+
 
 ```
 
