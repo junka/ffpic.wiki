@@ -29,6 +29,7 @@ Compression method | 1 byte
 Filter method | 1 byte
 Interlace method | 1 byte
 
+Bit depth is a single-byte integer giving the number of bits per sample or per palette index (not per pixel).
 
 All png integers are in network byte orders. [byteorder](https://www.w3.org/TR/2003/REC-PNG-20031110/#7Integers-and-byte-order)
 
