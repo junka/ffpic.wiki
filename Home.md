@@ -8,7 +8,7 @@ A plan on the whole project.
 
 [Lesson3: RLE compression for BMP](Lesson3)
 
-[Lesson4: PNG and deflate/lz77](Lesson4)
+[Lesson4: PNG and deflate](Lesson4)
 
 Lesson5: GIF and lzw
 
