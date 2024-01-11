@@ -202,5 +202,186 @@ For all filters, the bytes "to the left of" the first pixel in a scanline shall 
 
 ```
 
+void png_scanline(uint8_t *data, uint8_t *unfilter, uint8_t *preline, struct pic *p, uint8_t filtertype)
+{
+    switch(filtertype) {
+    case 0://none
+        for (int i = 0; i < p->pitch; i++) {
+            unfilter[i] = data[i];
+        }
+        break;
+    case 1://sub
+        for (int i = 0; i < p->depth/8; i++) {
+            unfilter[i] = data[i];
+        }
+        for (int i = p->depth/8; i < p->pitch; i++) {
+            unfilter[i] = data[i] + unfilter[i-p->depth/8];
+        }
+        break;
+    case 2://up
+        if (preline) {
+            for (int i = 0; i < p->pitch; i++) {
+                unfilter[i] = data[i] + preline[i];
+            }
+        } else {
+            for (int i = 0; i < p->pitch; i++) {
+                unfilter[i] = data[i];
+            }
+        }
+        break;
+    case 3://average
+        if (preline) {
+            for (int i = 0; i < p->depth / 8; i++) {
+                unfilter[i] = data[i] + preline[i] / 2;
+            }
+            for (int i = p->depth / 8; i < p->pitch; i++) {
+                unfilter[i] = data[i] + (preline[i]+unfilter[i - p->depth / 8])/2;
+            }
+        } else {
+            for (int i = 0; i < p->depth / 8; i++) {
+                unfilter[i] = data[i];
+            }
+            for (int i = p->depth / 8; i < p->pitch; i++) {
+                unfilter[i] = data[i]+ (unfilter[i-p->depth/8])/2;
+            }
+        }
+        break;
+    case 4://paeth
+        if (preline) {
+            for (int i = 0; i < p->depth / 8; i++) {
+                unfilter[i] = data[i] + paeth_predictor(0, preline[i], 0);
+            }
+            for (int i = p->depth / 8; i < p->pitch; i++) {
+                unfilter[i] = paeth_predictor(unfilter[i-p->depth/8], preline[i], preline[i-p->depth/8]);
+            }
+        } else {
+            for (int i = 0; i < p->depth / 8; i++) {
+                unfilter[i] = data[i];
+            }
+            for (int i = p->depth / 8; i < p->pitch; i++) {
+                unfilter[i] = data[i]+paeth_predictor(unfilter[i-p->depth/8], 0, 0);
+            }
+        }
+        break;
+    }
+}
+
+void png_unfilter(uint8_t *data, struct pic *p)
+{
+    uint8_t *preline = NULL;
+    for (int y = 0; y < p->height; y ++) {
+        uint8_t filtertype = data[y * (p->pitch + 1)];
+        uint8_t *line = data + y * (p->pitch + 1) + 1;
+        uint8_t *unfilter = data + y * p->pitch;
+        png_scanline(line, unfilter, preline, p, filtertype);
+        preline = unfilter;
+    }
+}
+
+
+struct pic *load_png(FILE *f)
+{
+    struct pic *p = malloc(sizeof(struct pic));
+    uint8_t sig[8];
+    fread(sig, 8, 1, f);
+    // printf("%d %d %d %d %d %d %d %d\n", sig[0], sig[1], sig[2], sig[3], sig[4],
+    //        sig[5], sig[6], sig[7]);
+    struct png_ihdr ihdr;
+    uint32_t gama;
+    struct png_chrm chrm;
+    union png_bkgd bkgd;
+    uint8_t *compress = NULL;
+    int data_len = 0;
+
+    uint32_t length, chunk_type;
+    fread(&length, 1, sizeof(uint32_t), f);
+    fread(&chunk_type, 1, sizeof(uint32_t), f);
+    length = ntohl(length);
+    while (length && chunk_type != CHARS2UINT("IEND")) {
+
+        printf("%c%c%c%c\n", (chunk_type)&0xFF, (chunk_type >> 8) & 0xFF,
+               (chunk_type >> 16) & 0xFF, (chunk_type >> 24) & 0xFF);
+        switch(chunk_type) {
+
+            case CHARS2UINT("IHDR"):
+                fread(&ihdr, sizeof(struct png_ihdr), 1, f);
+                printf("width %d, height %d, depth %d\n", ntohl(ihdr.width), ntohl(ihdr.height), ihdr.depth);
+                break;
+            case CHARS2UINT("gAMA"):
+                fread(&gama, 4, 1, f);
+                break;
+            case CHARS2UINT("cHRM"):
+                fread(&chrm, sizeof(struct png_chrm), 1, f);
+                break;
+            case CHARS2UINT("bKGD"):
+                if (ihdr.color_type == 0 || ihdr.color_type == 4) {
+                    fread(&bkgd, 2, 1, f);
+                } else if (ihdr.color_type == 2 || ihdr.color_type == 6) {
+                    fread(&bkgd, 6, 1, f);
+                } else if (ihdr.color_type == 3) {
+                    fread(&bkgd, 2, 1, f);
+                }
+                break;
+            // case CHARS2UINT("IEND"):
+            //     break;
+            case CHARS2UINT("IDAT"):
+                data_len += length;
+                if (!compress) {
+                    compress = malloc(length);
+                    fread(compress, length, 1, f);
+                } else {
+                    compress = realloc(compress, data_len);
+                    fread(compress + data_len - length, length, 1, f);
+                }
+                break;
+            case CHARS2UINT("tEXt"):
+            case CHARS2UINT("iTXt"):
+            case CHARS2UINT("zTXt"):
+                fseek(f, length, SEEK_CUR);
+                break;
+            default:
+                return NULL;
+                break;
+        }
+        uint32_t crc;
+        fread(&crc, 4, 1, f);
+        fread(&length, 4, 1, f);
+        fread(&chunk_type, 4, 1, f);
+        length = ntohl(length);
+    }
+    uint32_t crc;
+    fread(&crc, 4, 1, f);
+
+    int clen;
+    if (ihdr.color_type == 0 || ihdr.color_type == 4) {
+        clen = 2;
+    } else if (ihdr.color_type == 2 || ihdr.color_type == 6) {
+        clen = 3;
+    } else if (ihdr.color_type == 3) {
+        clen = 1;
+    }
+
+    p->width = ntohl(ihdr.width);
+    p->height = ntohl(ihdr.height);
+    p->depth = ihdr.depth * clen;
+    p->pitch = (((p->width + 3)>>2) << 2) * p->depth/8;
+    p->format = SDL_PIXELFORMAT_RGB24;
+
+    unsigned long dlen = p->pitch * p->height + p->height;
+    uint8_t *data = malloc(dlen);
+
+    int ret = decompress(compress, data_len, data, &dlen);
+    if (ret != 0) {
+        printf("ret is %d\n", ret);
+    }
+    printf("dlen %lu\n", dlen);
+    free(compress);
+
+    png_unfilter(data, p);
+
+    p->data = data;
+    return p;
+}
+
 ```
 
