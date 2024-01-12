@@ -10,7 +10,7 @@ A plan on the whole project.
 
 [Lesson4: PNG and deflate](Lesson4)
 
-Lesson5: GIF and lzw
+Lesson5: (optional)GIF and lzw
 
 Lesson6: JPEG, the real start for image compression, parse it
 
