@@ -12,7 +12,7 @@ A plan on the whole project.
 
 Lesson5: (optional)GIF and lzw
 
-Lesson6: JPEG, the real start for image compression, parse it
+[Lesson6: JPEG, the real start for image compression, parse it](Lesson6)
 
 Lesson7: JPEG, decode and transform, colorspace, lossy quality
 
