@@ -1,8 +1,36 @@
-## JPEG is the real start of the image compression.
+### JPEG is the real start of the image compression.
 
 REF
 - [JFIF](https://www.w3.org/Graphics/JPEG/jfif3.pdf)
 - [ITU.81](https://www.w3.org/Graphics/JPEG/itu-t81.pdf)
 
-Here we only talk about the classic JPEG, so progressive JPEG or JPEG2000 will not be covered.
+Here we only talk about the **classic JPEG**, so progressive JPEG or JPEG2000 will not be covered.
+
+### Markers
+
+The jpeg file consists of a set of markers. List some here, see more in itu-t81 `B.1.1.3 Marker assignments`
+
+|Marker|value|playoad|Meaning|Comments|
+| -------- | ------- |-------- | ------- |-------- |
+|SOI	|0xFF, 0xD8|	none	| Start Of Image||
+|SOF0	|0xFF, 0xC0|	variable|	Start Of Frame |(baseline DCT)	Indicates that this is a baseline DCT-based JPEG, and specifies the width, height, number of components, and component subsampling (e.g., 4:2:0).|
+|SOF2|	0xFF, 0xC2|	variable |	Start Of Frame |(progressive DCT)	Indicates that this is a progressive DCT-based JPEG, and specifies the width, height, number of components, and component subsampling (e.g., 4:2:0).|
+|DHT|	0xFF, 0xC4|	variable|	Define Huffman Table(s)|	Specifies one or more Huffman tables.|
+|DQT|	0xFF, 0xDB|	variable |	Define Quantization Table(s)|	Specifies one or more quantization tables.|
+|DRI|	0xFF, 0xDD|	4 bytes|	Define Restart Interval|	Specifies the interval between RSTn markers, in Minimum Coded Units (MCUs). This marker is followed by two bytes indicating the fixed size so it can be treated like any other variable size segment.|
+|SOS|	0xFF, 0xDA|	variable|	Start Of Scan|	Begins a top-to-bottom scan of the image. In baseline DCT JPEG images, there is generally a single scan. Progressive DCT JPEG images usually contain multiple scans. This marker specifies which slice of data it will contain, and is immediately followed by entropy-coded data.|
+|RSTn|	0xFF, 0xDn (n=0..7)|	none|	Restart	|Inserted every r macroblocks, where r is the restart interval set by a DRI marker. Not used if there was no DRI marker. The low three bits of the marker code cycle in value from 0 to 7.
+|APPn|	0xFF, 0xEn|	variable|	Application-specific	|For example, an Exif JPEG file uses an APP1 marker to store metadata, laid out in a structure based closely on TIFF.|
+|COM|	0xFF, 0xFE|	variable|	Comment	|Contains a text comment.|
+|EOI|	0xFF, 0xD9|	none	|End Of Image|	|
+
+
+The marker follows the TLV (tag - length - value) structure.
+
+itu-t81 give the payload of these markers from `B.2.2` to `B.2.5`
+
+
+
+
+
 
