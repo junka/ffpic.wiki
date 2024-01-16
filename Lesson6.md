@@ -29,7 +29,7 @@ The marker follows the TLV (tag - length - value) structure. the Tag and Length 
 
 You may notice that the Tag start with `0xFF` and the second the byte should not be `0x00` or `0xFF`, see requirements in `B.1.1.2`.
 
-If we do see a 0xFFFFFFFF, then it is not a valid marker, we can skip all those as null marker.
+If we do see a 0xFF00 or 0xFFFF, then it is not a valid marker, we can skip all those as null marker.
 
 itu-t81 give the payload of these markers from `B.2.2` to `B.2.5`
 
