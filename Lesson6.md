@@ -25,7 +25,8 @@ The jpeg file consists of a set of markers. List some here, see more in itu-t81 
 |EOI|	0xFF, 0xD9|	none	|End Of Image|	|
 
 
-The marker follows the TLV (tag - length - value) structure. the Tag and Length themselves are two byte long.
+The markers follow the TLV (tag - length - value) structure. the Tag and Length themselves are two byte long.
+Except for `SOI`, `EOI`, `RST`, `TEM`, they will only contain the two tag bytes.
 
 You may notice that the Tag start with `0xFF` and the second the byte should not be `0x00` or `0xFF`, see requirements in `B.1.1.2`.
 
