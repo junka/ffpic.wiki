@@ -33,6 +33,37 @@ You may notice that the Tag start with `0xFF` and the second the byte should not
 If we do see a 0xFF00 or 0xFFFF, then it is not a valid marker, we can skip all those as null marker.
 
 itu-t81 give the payload of these markers from `B.2.2` to `B.2.5`
+#### 
+
+#### B.2.2 SOFn
+
+|2 bytes | 2 bytes|1 byte| 2 bytes | 2 bytes | 1 byte| n * 3 bytes |
+| -------| ------ |------ |-------| ------ |------ | ------ |
+| SOFn  | Length | depth| height | width | number of components | componets |
+
+componets have the struct
+|2 bytes | 4 bits| 4 bits| 1 bytes |
+| -------| ------ |------ |-------|
+|component identifier| Horizontal sampling factor | Vertical sampling factor | Quantization table destination selector |
+
+
+#### B.2.4.6 APPn
+
+|2 bytes | 2 bytes| Length bytes|
+| -------- | -------- |-------- |
+| APPn  | Length | for APP0,see jfif3 page 5,6|
+
+So APP0 could have the following in the payload
+|5 bytes| 2 bytes | 1 byte| 2 bytes | 2 bytes | 1 byte | 1 byte | 3n bytes|
+| -------- | -------- |-------- |-------- | -------- |-------- |-------- |-------- |
+|identifier("JFIF")| version(0x0102) | units | Xdensity | Y density | Xthumbnail | Ythumbnail | RGBn |
+
+And immediately following the JFIF APP0 marker segment may be a JFIF extension APP0 marker. 
+|5 bytes| 1 byte | varible byte| 
+| -------- | -------- |-------- |
+|identifier("JFXX")| extension_code | extension_data |
+
+
 
 
 
