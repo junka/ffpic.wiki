@@ -33,7 +33,8 @@ You may notice that the Tag start with `0xFF` and the second the byte should not
 If we do see a 0xFF00 or 0xFFFF, then it is not a valid marker, we can skip all those as null marker.
 
 itu-t81 give the payload of these markers from `B.2.2` to `B.2.5`
-#### 
+
+List some of them below here.
 
 #### B.2.2 SOFn
 
@@ -46,6 +47,24 @@ componets have the struct
 | -------| ------ |------ |-------|
 |component identifier| Horizontal sampling factor | Vertical sampling factor | Quantization table destination selector |
 
+#### B.2.3 SOS
+
+|2 bytes| 2 bytes | 1 byte| 2 * num_of_componets bytes | 1 bytes | 1 byte | 4 bits | 4 bits|
+| ------ | ------ |------ |------ | ------ |------ |------ |------ |
+|SOS| length | num of componets | componets | spectral start | spectral end |  Successive approximation bit position high  |  Successive approximation bit position low |
+
+#### B.2.4.1 DQT
+
+|2 bytes | 2 bytes|4 bits| 4 bits | n * 2 bytes or n bytes |
+| -------| ------ |------ |-------| ------ |
+| DQT  | Length | DQT element precision(0 or 1) | DQT id (0 - 3)| componets |
+
+
+#### B.2.4.2 DHT
+
+|2 bytes | 2 bytes|4 bits| 4 bits | 1* 16 bytes | symbols accumulated bytes |
+| -------| ------ |------ |-------| ------ | ------ |
+| DHT  | Length | table class(0/DC or 1/AC) | DHT id (0 - 3)| num of codecs for each codec length | codecs symbols for each codec length |
 
 #### B.2.4.6 APPn
 
@@ -64,6 +83,14 @@ And immediately following the JFIF APP0 marker segment may be a JFIF extension A
 |identifier("JFXX")| extension_code | extension_data |
 
 
+
+Now we know the structures of all the markers. The code for parsing should be very easy, just read and handle the markers in the order you met them. But we should take care in case we have null bytes 0xFFFF/0xFF00.
+
+See B.2.1 Figure B.2 we will know that all the compressed/encoded data are put just after the SOS. We may have several DNL segments dividing the frame to several scans, so we have to cancat all the compressed data following each SOS. Inside one scan, the compressed data could also have RST encoded in the stream, skip and handle it right.
+
+---
+### Decode/Decompress
+Just like png, here we have already concat the compressed data into one contiguous memory buffer. Now the decoder should take the job from now.
 
 
 
