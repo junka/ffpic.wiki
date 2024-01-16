@@ -14,7 +14,7 @@ Lesson5: (optional)GIF and lzw
 
 [Lesson6: JPEG, the real start for image compression, parse it](Lesson6)
 
-Lesson7: JPEG, decode and transform, colorspace, lossy quality
+[Lesson7: JPEG, decode and transform, colorspace, lossy quality](Lesson7)
 
 Lesson8: Recap the whole process of JPEG and successor formats
 
