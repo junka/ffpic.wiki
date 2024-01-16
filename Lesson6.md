@@ -86,11 +86,11 @@ And immediately following the JFIF APP0 marker segment may be a JFIF extension A
 
 Now we know the structures of all the markers. The code for parsing should be very easy, just read and handle the markers in the order you met them. But we should take care in case we have null bytes 0xFFFF/0xFF00.
 
-See B.2.1 Figure B.2 we will know that all the compressed/encoded data are put just after the SOS. We may have several DNL segments dividing the frame to several scans, so we have to cancat all the compressed data following each SOS. Inside one scan, the compressed data could also have RST encoded in the stream, skip and handle it right.
+See B.2.1 Figure B.2 we will know that all the compressed/encoded data are put just after the SOS. Accoding to the spec, we may have several DNL segments dividing the frame to several scans. However in baseline DCT JPEG images, there is generally a single scan.
 
 ---
 ### Decode/Decompress
-Just like png, here we have already concat the compressed data into one contiguous memory buffer. Now the decoder should take the job from now.
+Just like what we do for png, here we have already got the compressed data into one contiguous memory buffer. Now the decoder should take the job from now.
 
 
 
