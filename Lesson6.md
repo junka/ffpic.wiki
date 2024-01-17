@@ -105,6 +105,8 @@ EOI(0xFFD9)
 ### Decode/Decompress
 Just like what we do for png, here we have already got the compressed data into one contiguous memory buffer. Now the decoder should take the job from now.
 
+As a start, we should know the process of a DCT-basted decoder, see itu-t81 Figure6
+
 
 
 
