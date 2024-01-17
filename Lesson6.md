@@ -88,6 +88,19 @@ Now we know the structures of all the markers. The code for parsing should be ve
 
 See B.2.1 Figure B.2 we will know that all the compressed/encoded data are put just after the SOS. Accoding to the spec, we may have several DNL segments dividing the frame to several scans. However in baseline DCT JPEG images, there is generally a single scan.
 
+So for a baseline JPEG image, the markers would be like
+```
+SOI(0xFFD8)
+APP0(0xFFE0)
+[APPn(0xFFEn)]optional
+DQT(0xFFDB)
+SOF0(0xFFC0)
+DHT(0xFFC4)
+SOS(0xFFDA)
+compressed data
+EOI(0xFFD9)
+```
+
 ---
 ### Decode/Decompress
 Just like what we do for png, here we have already got the compressed data into one contiguous memory buffer. Now the decoder should take the job from now.
