@@ -105,21 +105,30 @@ EOI(0xFFD9)
 ### Decode/Decompress
 Just like what we do for png, here we have already got the compressed data into one contiguous memory buffer. Now the decoder should take the job from now.
 
-The next thing we should care about is how the compressed data organised. As we should know usually a pixel should have three componets RGB for display. However for storage, usually the colorspace of YUV is used.  ```SOF``` will tell us the number of components it has. If we have one component, it will have Y component only, the picture will be a greyscale image. Usualy we will have 3 components for a colorful image. But we could have 4 components, then the colorspace is CMYK, which is not popular anyway.
-
-With the number of components we also got the `Horizontal sampling factor` and  `Vertical sampling factor`.  These parameters will tell us the how many elements a component will take in. Since we have YUV420, YUV444, YUV422, this differs in the numbers of Y : U : V for each MCU.
-And we have YUV as planar format stored. So 
-
 As a start, we should know the process of a DCT-basted decoder, see itu-t81 Figure6
 
 Explain the key concept about the decoding as a pre- knowledge.
 
-### MCU
+#### MCU
 
 #### zigzag
 
 #### dequant
 
+After we got some concept of the process. The next thing we should care about is how the compressed data organised. 
+
+As we should know usually a pixel should have three componets RGB for display. However for storage, usually the colorspace of YUV is used.  ```SOF``` will tell us the number of components it has. If we have one component, it will have Y component only, the picture will be a greyscale image. Usualy we will have 3 components for a colorful image. But we could have 4 components, then the colorspace is CMYK, which is not popular anyway.
+
+With the number of components we also got the `Horizontal sampling factor` and  `Vertical sampling factor`.  These parameters will tell us the how many elements a component will take in. Since we have YUV420, YUV444, YUV422, this differs in the numbers of Y : U : V for each MCU.
+And we have YUV as planar format stored. 
+
+So now, we know the keys for decompress
+- all data should be diveded in size of MCU
+- as the SOF implies, we can know the MCUs we got for which component of YUV and their factor.
+
+At last, convert YUV to RGB for display.
+
+Let's code it in next lesson.
 
 
 
