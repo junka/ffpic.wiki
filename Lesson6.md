@@ -109,9 +109,14 @@ As a start, we should know the process of a DCT-basted decoder, see itu-t81 Figu
 
 Explain the key concept about the decoding as a pre- knowledge.
 
+#### Colorspace
+RGB vs YUV / YCrCb
+
 #### MCU
+minimum coded units, which is 8 * 8 in jpeg. An image should be divided by the 8 * 8 square into many MCUs.
 
 #### zigzag
+Inside a MCU, we got 64 YUV-component/colorspace data, not a pixel.
 
 #### dequant
 
