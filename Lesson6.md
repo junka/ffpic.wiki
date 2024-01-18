@@ -107,16 +107,37 @@ Just like what we do for png, here we have already got the compressed data into 
 
 As a start, we should know the process of a DCT-basted decoder, see itu-t81 Figure6
 
-Explain the key concept about the decoding as a pre- knowledge.
+Explain the key concept about the decoding as a pre- knowledge. 
+
+A [guide](https://www.thewebmaster.com/jpeg-definitive-guide/) on the web. See how it is encoded, and then the data stored.
 
 #### Colorspace
 RGB vs YUV / YCrCb
+
+
 
 #### MCU
 minimum coded units, which is 8 * 8 in jpeg. An image should be divided by the 8 * 8 square into many MCUs.
 
 #### zigzag
 Inside a MCU, we got 64 YUV-component/colorspace data, not a pixel.
+
+All data was stored in the sequences with the index in the MCU 8 * 8 array.
+
+see itu-t81 Figure A.6 – Zig-zag sequence of quantized DCT coefficients which would be like 
+| | | | | | | | |
+|---|---|---|---|---|---|---|---|
+| 0 | 1 | 5 | 6 | 14 | 15 | 27 | 28 |
+| 2 | 4 | 7 | 13 | 16 | 26 | 29 | 42 |
+| 3 | 8 | 12 | 17 | 25 | 30 | 41 |43 |
+| 9 | 11 | 18 | 24 | 31 | 40 | 44 | 53 |
+| 10 | 19 | 23 | 32 | 39 | 45 | 52 | 54 |
+| 20 | 22 | 33 | 38 | 46 | 51 | 55 | 60 |
+| 21 | 34 | 37 | 47 | 50 | 56 | 59 | 61 |
+| 35 | 36 | 48 | 49 | 57 | 58 | 62 | 63 |
+
+
+![zigzag](https://people.ece.cornell.edu/land/courses/ece5760/FinalProjects/f2009/jl589_jbw48/jl589_jbw48/zigzag.jpg)
 
 #### dequant
 
