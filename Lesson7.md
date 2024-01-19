@@ -22,23 +22,72 @@ $$X[k] = e_k \sum_{n=0}^{N-1}{x_ncos(\frac{2(n+1)k\pi}{2N})}$$
  
 
 #### IDCT
-It is inverse calculation for the function which is almost DCT-III, but need a multuply by (2/N)
-$$x_n = \frac{2}{N}\sum_{k=0}^{N-1}X[k]e_kcos(\frac{2(n+1)k\pi}{2N})$$
+It is inverse calculation for the DCT which is almost DCT-III, but need a multuply by sqrt(2/N)
+$$x_n = \sqrt{\frac{2}{N}}\sum_{k=0}^{N-1}X[k]e_kcos(\frac{2(n+1)k\pi}{2N})$$
 
 
 where the value
 
 $$
-e_k=\left\{
-    \begin{aligned}
+e_k=\begin{cases}
     \frac{1}{\sqrt{2}}&, k = 0 \\
     1&, otherwise
-    \end{aligned}\right.
+    \end{cases}
 $$
 
-
-![where](https://www.oreilly.com/api/v2/epubs/9780471241867/files/images/ch09-eq061.jpg)
 
 ---
 
 That's all. We can now write the IDCT functions for decoding now. Since we have 8 * 8 size numbers as samples. 
+
+For a 2-D N * N IDCT/DCT operation, it is a combination N * 1-D N IDCT/DCT operation. Consider a 1-D N=8 IDCT.
+
+So 
+$$x0 = \sqrt{\frac{2}{8}}(cos(0) * \frac{1}{\sqrt{2}}X0 + cos(\frac{2\pi}{16}) * X1 + cos(\frac{4\pi}{16}) * X2 + cos(\frac{6\pi}{16}) * X3 + cos(\frac{8\pi}{16}) * X4 + cos(\frac{10\pi}{16}) * X5 + cos(\frac{12\pi}{16}) * X6 + cos(\frac{14\pi}{16}) * X7)$$
+
+$$ x0= \frac{1}{2}(\frac{1}{\sqrt{2}}X0 + cos(\frac{\pi}{8}) * X1 + cos(\frac{\pi}{4}) * X2 + cos(\frac{3\pi}{8}) * X3 + cos(\frac{\pi}{2}) * X4 + cos(\frac{5\pi}{8}) * X5 + cos(\frac{3\pi}{4}) * X6 + cos(\frac{7\pi}{8}) * X7 )$$
+
+
+Then calculate the x1:
+
+$$ x1 = \frac{1}{2}(\frac{1}{\sqrt{2}}X0 + cos(\frac{\pi}{4}) * X1 + cos(\frac{\pi}{2}) * X2 + cos(\frac{3\pi}{4}) * X3 + cos(\pi) * X4 + cos(5\frac{\pi}{4}) * X5 + cos(\frac{3\pi}{2}) * X6 + cos(\frac{7\pi}{4}) * X7)$$
+
+
+$$ x1 = \frac{1}{2}(\frac{1}{\sqrt{2}}X0 + cos(\frac{\pi}{4}) * X1 + 0 + cos(\frac{3\pi}{4}) * X3 - X4 + cos(\frac{5\pi}{4}) * X5 + 0 + cos(\frac{7\pi}{4}) * X7)$$
+
+Then calculate the x2...x7:
+
+$$ x2= \frac{1}{2}(\frac{1}{\sqrt{2}}X0 + cos(\frac{3\pi}{8}) * X1 + cos(\frac{3\pi}{4}) * X2 + cos(\frac{9\pi}{8}) * X3 + cos(\frac{3\pi}{2}) * X4 + cos(\frac{15\pi}{8}) * X5 + cos(\frac{9\pi}{4}) * X6 + cos(\frac{21\pi}{8}) * X7 )$$
+
+
+$$ x3= \frac{1}{2}(\frac{1}{\sqrt{2}}X0 + cos(\frac{\pi}{2}) * X1 + cos(\pi) * X2 + cos(\frac{3\pi}{2}) * X3 + cos(2\pi) * X4 + cos(\frac{5\pi}{2}) * X5 + cos(3\pi) * X6 + cos(\frac{7\pi}{2}) * X7 )$$
+
+
+$$ x4= \frac{1}{2}(\frac{1}{\sqrt{2}}X0 + cos(\frac{5\pi}{8}) * X1 + cos(\frac{5\pi}{4}) * X2 + cos(\frac{15\pi}{8}) * X3 + cos(\frac{5\pi}{2}) * X4 + cos(\frac{25\pi}{8}) * X5 + cos(\frac{15\pi}{4}) * X6 + cos(\frac{35\pi}{8}) * X7 )$$
+
+
+$$ x5= \frac{1}{2}(\frac{1}{\sqrt{2}}X0 + cos(\frac{3\pi}{4}) * X1 + cos(\frac{3\pi}{2}) * X2 + cos(\frac{9\pi}{4}) * X3 + cos(3\pi) * X4 + cos(\frac{15\pi}{4}) * X5 + cos(\frac{9\pi}{2}) * X6 + cos(\frac{21\pi}{4}) * X7 )$$
+
+
+$$ x6= \frac{1}{2}(\frac{1}{\sqrt{2}}X0 + cos(\frac{7\pi}{8}) * X1 + cos(\frac{7\pi}{4}) * X2 + cos(\frac{21\pi}{8}) * X3 + cos(\frac{7\pi}{2}) * X4 + cos(\frac{35\pi}{8}) * X5 + cos(\frac{21\pi}{4}) * X6 + cos(\frac{49\pi}{8}) * X7 )$$
+
+
+$$ x7= \frac{1}{2}(\frac{1}{\sqrt{2}}X0 + cos(\pi) * X1 + cos(2\pi) * X2 + cos(3\pi) * X3 + cos(4\pi) * X4 + cos(5\pi) * X5 + cos(6\pi) * X6 + cos(7\pi) * X7 )$$
+
+we can precompute the cos value for accerlating IDCT functions
+
+$$x0 = 0.35355339 *X0 + 0.46193976 * X1 + 0.35355339 * X2 + 0.19134171 * X3 + 0 − 0.19134171 * X5 − 0.35355339 * X6 − 0.46193976 * X7$$
+
+$$x1 = 0.35355339 *X0 + 0.35355339 * X1 + 0 − 0.35355339 * X3 -X4 − 0.35355339 * X5 + 0 + 0.35355339 * X7$$
+
+...
+
+the code
+```
+
+tmp0 = x0
+
+```
+
+
+
