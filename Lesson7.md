@@ -114,17 +114,34 @@ double T = {
 
 As we should notice, we are doing 2d IDCT, it can be implemented by 1d IDCT by
 ```
+intermedia buff[64]
 //for each column
 for (int x = 0; x < 8; ++x) {
-    do_1d_idct()
+    do_1d_idct(in+x, buff);
 }
 
 //for each row
 for (int x = 0; x < 8; ++x) {
-    do_id_idct()
+    do_id_idct(buff[8*x], out);
 }
+
+A simple method for acceralating is that we could use interger type instead of float or double. To make sure the precision can be kept while doing the multiplications, we should scale it up for intergers.
+
 
 ```
 
+Now after we do IDCT for each component in the MCUs, we will get Y U V data seperately.
 
+## Colorspace
 
+convert YUV to RGB
+
+see JFIF page 2, Conversion to and from RGB.
+
+According to the spec, we are using CCIR Recommendation 601.
+So you may see different conversion algrithm in other tutorial, it depends on which CCIR standard it uses. Here jpeg use the 601.
+```
+R = Y + 1.402 (Cr-128)
+G = Y - 0.34414 (Cb-128) - 0.71414 (Cr-128)
+B = Y + 1.772 (Cb-128) 
+```
