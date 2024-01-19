@@ -1,3 +1,10 @@
+contined from lession6
+
+We already know the process of decoding in previous lession. Repeat it here.
+```
+entropy decoding -> dequantation -> IDCT -> data merging/ up sample -> YUV to RGB 
+```
+
 ## Fourier series
 That man from France proved, any peridic function can be expanded to a sum of trigonometric functions, usually as a sum of sines and cosines.
 $$f(t)= a_0 + \sum_{n=1}^{\infty}{(a_n{cos(2\pi \frac{n}{T}t)}+{b_n{sin(2\pi\frac{n}{T}t)}})}$$
