@@ -114,10 +114,12 @@ double T = {
 
 As we should notice, we are doing 2d IDCT, it can be implemented by 1d IDCT by
 ```
+//for each column
 for (int x = 0; x < 8; ++x) {
     do_1d_idct()
 }
 
+//for each row
 for (int x = 0; x < 8; ++x) {
     do_id_idct()
 }
