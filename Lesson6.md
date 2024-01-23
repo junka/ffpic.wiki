@@ -43,7 +43,7 @@ List some of them below here.
 | SOFn  | Length | depth| height | width | number of components | componets |
 
 componets have the struct
-|2 bytes | 4 bits| 4 bits| 1 bytes |
+|1 bytes | 4 bits| 4 bits| 1 bytes |
 | -------| ------ |------ |-------|
 |component identifier| Horizontal sampling factor | Vertical sampling factor | Quantization table destination selector |
 
