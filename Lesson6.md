@@ -113,6 +113,82 @@ entropy decoding -> dequantation -> IDCT -> data merging/ up sample -> YUV to RG
 
 So the first step is that we have to do huffman decoding for the data.
 
+See DHT structure and we can get the the table class/id, and symbol number and symbols for each component.
 
+For example, YUV each has one AC huffman table and one DC huffman table. And U V will share the same huffman table. Then we will get four DHT.
+```
+DC DHT 0: 00 02 02 03 01 01 01 00 00 00 00 00 00 00 00 00 
+1: 
+2: 3 4 
+3: 2 5 
+4: 1 6 7 
+5: 0 
+6: 8 
+7: 9 
+8: 
+9: 
+10: 
+11: 
+12: 
+13: 
+14: 
+15: 
+16: 
+
+DC DHT 1: 00 02 03 01 01 01 00 00 00 00 00 00 00 00 00 00 
+1: 
+2: 1 2 
+3: 0 3 4 
+4: 5 
+5: 6 
+6: 7 
+7: 
+8: 
+9: 
+10: 
+11: 
+12: 
+13: 
+14: 
+15: 
+16: 
+
+AC DHT 0: 00 02 02 01 03 03 03 02 04 03 07 02 06 02 00 07 
+1: 
+2: 1 2 
+3: 3 11 
+4: 4 
+5: 0 5 21 
+6: 12 31 41 
+7: 6 51 61 
+8: 13 22 
+9: 14 71 81 91 
+10: 7 32 a1 
+11: 15 23 42 b1 c1 d1 f0 
+12: 52 e1 
+13: 8 16 24 33 62 f1 
+14: 43 72 
+15: 
+16: 17 82 25 34 73 74 b2 
+
+AC DHT 1: 00 02 02 01 03 02 04 04 05 04 03 00 02 03 00 00 
+1: 
+2: 0 1 
+3: 2 11 
+4: 3 
+5: 4 12 21 
+6: 5 31 
+7: 13 22 41 51 
+8: 61 71 81 f0 
+9: 6 32 91 a1 c1 
+10: 14 23 b1 d1 
+11: 15 e1 f1 
+12: 
+13: 33 42 
+14: 16 52 62 
+15: 
+16: 
+```
+The DHT will store the huffman codec in the order of codec symbol length.
 
 
