@@ -5,6 +5,72 @@ We already know the process of decoding in previous lession. Repeat it here.
 entropy decoding -> dequantation -> IDCT -> data merging/ up sample -> YUV to RGB 
 ```
 
+Explain the key concept about the decoding as a pre- knowledge. 
+
+A [guide](https://www.thewebmaster.com/jpeg-definitive-guide/) on the web. See how it is encoded, and then the data stored.
+For decoding the data we got from above, the next thing we should care about is how the compressed data organised.
+
+#### Colorspace
+RGB vs YUV / YCrCb
+
+As we should know usually a pixel should have three componets RGB for display. However for storage, usually the colorspace of YUV is used.  ```SOF``` will tell us the number of components it has. If we have one component, it will have Y component only, the picture will be a greyscale image. Usualy we will have 3 components for a colorful image. But we could have 4 components, then the colorspace is CMYK, which is not popular on the web anyway.
+
+In ```SOS```, we also got the `Horizontal sampling factor` and  `Vertical sampling factor` for each component.  These parameters will tell us the how many elements a component will take in. 
+
+see ITU-81 , B.2.3 , the example is we have three component, H and V factors are listed below.
+```
+Component 0.   H0 = 4, V0 = 1
+Component 1.   H1 = 1, V1 = 2
+Component 2.   H2 = 2, V2 = 2
+
+Then the summation of Hj × Vj is (4 × 1) + (1 × 2) + (2 × 2) = 10.
+```
+So the YUV will have 4 Y, 2 U, 4 V stored for each MCU pixel.  It is not a real situation. Usually UV shares the same HV value. 
+We can explain the real ones like:
+- YUV444 : For all YUV  H = 2, V = 2, not down sample
+- YUV422 : For Y H = 2, V = 2, For UV H = 1, V = 2
+- YUV420 : For Y H = 2, V = 2, For UV H = 1, V = 1
+- YUV411 : For Y H = 4, V = 1, For UV H = 1, V = 1
+
+#### MCU
+minimum coded units, which is 8 * 8 in jpeg. No bigger nor smaller. An image should be divided by the 8 * 8 square into many MCUs.
+The is unit we store data for each componet. But as we metioned above, samples for YUV are not equal. We may have 4 MCU Y to 1 MCU U and 1 MCU V.
+```
+MCU
+for (int vi = 0; vi < v; vi ++) {
+     for (int hi = 0; hi < h; hi ++) {
+          //entropy decoding data in size 64.
+     }
+}
+```
+
+#### zigzag
+Inside a MCU, we got 64 YUV-component/colorspace data, not a pixel.
+
+All data was stored in the sequences with the index in the MCU 8 * 8 array.
+
+see itu-t81 Figure A.6 – Zig-zag sequence of quantized DCT coefficients which would be like 
+| | | | | | | | |
+|---|---|---|---|---|---|---|---|
+| 0 | 1 | 5 | 6 | 14 | 15 | 27 | 28 |
+| 2 | 4 | 7 | 13 | 16 | 26 | 29 | 42 |
+| 3 | 8 | 12 | 17 | 25 | 30 | 41 |43 |
+| 9 | 11 | 18 | 24 | 31 | 40 | 44 | 53 |
+| 10 | 19 | 23 | 32 | 39 | 45 | 52 | 54 |
+| 20 | 22 | 33 | 38 | 46 | 51 | 55 | 60 |
+| 21 | 34 | 37 | 47 | 50 | 56 | 59 | 61 |
+| 35 | 36 | 48 | 49 | 57 | 58 | 62 | 63 |
+
+
+![zigzag](https://people.ece.cornell.edu/land/courses/ece5760/FinalProjects/f2009/jl589_jbw48/jl589_jbw48/zigzag.jpg)
+
+#### dequant
+We can get the dequantation table from ```DQT``. Now any data decoded from entropy decoder is placed in a MCU.
+Observe it we can find that they are all small values. We need to dequant it with values int the ```DQT```.
+Just multiply the values from DQT and decoded data. Just remember the data are in the zigzag sequence.
+So zigzag access the DQT we can get the same sequence as decoded data and do the multiplication for them.
+
+
 ## Fourier series
 That man from France proved, any peridic function can be expanded to a sum of trigonometric functions, usually as a sum of sines and cosines.
 $$f(t)= a_0 + \sum_{n=1}^{\infty}{(a_n{cos(2\pi \frac{n}{T}t)}+{b_n{sin(2\pi\frac{n}{T}t)}})}$$
