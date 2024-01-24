@@ -168,8 +168,30 @@ $$x7 = 0.35355339 * X0 - 0.5 * X1 + 0.5 * X2 - 0.5 * X3 + 0.5 * X4 - 0.5 * X5 + 
 ...
 
 the code
-```
 
+
+```
+#!/bin/env python3
+import math
+
+cos = math.cos
+pi = math.pi
+sqrt = math.sqrt
+
+def e(n) -> float :
+    return sqrt(0.5) if n == 0 else 1.0
+
+def idct(x : int, u: int) -> int:
+    # the 13 bit precision scaled integer instead of double float
+    res_float = e(u) * cos((2 * x + 1) * u * pi / 16.0) * sqrt(2)
+    return int(res_float * (1 << 13))
+
+for x in range(8):
+    coefs = ['{:8}'.format(dct(x, u)) for u in range(8)]
+    print(', '.join(coefs + ['']))
+
+```
+```
 double T = {
     0.35355339, 0.46193976, 0.35355339,  0.19134171, 0, −0.19134171, −0.35355339, −0.46193976,
     0.35355339, 0.35355339, 0, −0.35355339, -0.5, −0.35355339, 0, 0.35355339,
@@ -180,6 +202,8 @@ double T = {
     0.35355339, -0.46193976, 0.35355339, −0.19134171, 0, 0.19134171, −0.35355339, 0.46193976,
     0.35355339, -0.5, 0.5, -0.5, 0.5, -0.5, 0.5, -0.5,
 };
+
+
 
 
 
