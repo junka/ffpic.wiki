@@ -120,14 +120,43 @@ $$F(u,v)=c(u)c(v)\sum_{i=0}^{N-1}{\sum_{j=0}^{N-1}{f(i,j)cos[\frac{(2i+1)\pi}{2N
 Consider a 1-D N=8 IDCT.
 
 So 
-$$x0 = \sqrt{\frac{2}{8}}(cos(0) * \frac{1}{\sqrt{2}}X0 + cos(\frac{1\pi}{16}) * X1 + cos(\frac{2\pi}{16}) * X2 + cos(\frac{3\pi}{16}) * X3 + cos(\frac{4\pi}{16}) * X4 + cos(\frac{5\pi}{16}) * X5 + cos(\frac{6\pi}{16}) * X6 + cos(\frac{7pi}{16}) * X7)$$
+$$x0 = \sqrt{\frac{2}{8}}(cos(0) * \frac{1}{\sqrt{2}}X0 + cos(\frac{\pi}{16}) * X1 + cos(\frac{2\pi}{16}) * X2 + cos(\frac{3\pi}{16}) * X3 + cos(\frac{4\pi}{16}) * X4 + cos(\frac{5\pi}{16}) * X5 + cos(\frac{6\pi}{16}) * X6 + cos(\frac{7pi}{16}) * X7)$$
 
-$$ x0= [\frac{1}{2\sqrt{2}}, \frac{1}{2}cos(\frac{\pi}{8}), \frac{1}{2}cos(\frac{\pi}{4}), \frac{1}{2}cos(\frac{3\pi}{8}), \frac{1}{2}cos(\frac{\pi}{2}), \frac{1}{2}cos(\frac{5\pi}{8}) \frac{1}{2}cos(\frac{3\pi}{4}), \frac{1}{2}cos(\frac{7\pi}{16})]$$
+$$ x0= \begin{bmatrix}
+\frac{1}{2\sqrt{2}} &\frac{1}{2}cos(\frac{\pi}{16}) & \frac{1}{2}cos(\frac{2\pi}{16}) & \frac{1}{2}cos(\frac{3\pi}{16}) & \frac{1}{2}cos(\frac{4\pi}{16}) & \frac{1}{2}cos(\frac{5\pi}{16}) & \frac{1}{2}cos(\frac{6\pi}{16}) & \frac{1}{2}cos(\frac{7\pi}{16})
+\end{bmatrix} \times
+\begin{bmatrix} 
+X0 \\
+X1 \\
+X2 \\
+X3 \\
+X4 \\
+X5 \\
+X6 \\
+X7 \\ 
+\end{bmatrix}$$
 
 
-Then calculate the x1 to x7 as x0
+Then do the same calculation for x1 to x7 as x0, 
+```
+double T = {
+    0.3535533905932738, 0.4903926402016152, 0.46193976625564337, 0.4157348061512726, 0.3535533905932738, 0.27778511650980114, 0.19134171618254492, 0.09754516100806415,
+......
+};
+```
 
-we can precompute the cos value for accerlating IDCT functions, using python do the calculation:
+the result * sqrt(N) would be like
+```
+double T = {
+    1.0000000000000002, 1.3870398453221475, 1.3065629648763766, 1.1758756024193588, 1.0000000000000002, 0.7856949583871023, 0.5411961001461971, 0.27589937928294306,
+    ......
+};
+
+```
+
+Also we can a trick here, save the results not in double float but in integers. This can speed up the multiplications.
+
+We can precompute the cos values for accerlating IDCT functions, using python do the calculation:
 
 
 ```
@@ -151,23 +180,19 @@ for x in range(8):
     print(', '.join(coefs + ['']))
 
 ```
+
+The matrixs is 
 ```
-double T = {
-    0.35355339, 0.46193976, 0.35355339,  0.19134171, 0, −0.19134171, −0.35355339, −0.46193976,
-    0.35355339, 0.35355339, 0, −0.35355339, -0.5, −0.35355339, 0, 0.35355339,
-    0.35355339, 0.19134171, -0.35355339, -0.46193976, 0, 0.46193976, 0.35355339, -0.19134171,
-    0.35355339, 0, -0.5, 0, 0.5, 0, -0.5, 0,
-    0.35355339, -0.19134171, −0.35355339, 0.46193976, 0, −0.46193976, 0.35355339, 0.19134171,
-    0.35355339, -0.35355339, 0, 0.35355339, -0.5, 0.35355339, 0, 0.35355339,
-    0.35355339, -0.46193976, 0.35355339, −0.19134171, 0, 0.19134171, −0.35355339, 0.46193976,
-    0.35355339, -0.5, 0.5, -0.5, 0.5, -0.5, 0.5, -0.5,
-};
-
-
-
-
-
+    8192,    11362,    10703,     9632,     8192,     6436,     4433,     2260,
+    8192,     9632,     4433,    -2260,    -8192,   -11362,   -10703,    -6436,
+    8192,     6436,    -4433,   -11362,    -8192,     2260,    10703,     9632,
+    8192,     2260,   -10703,    -6436,     8191,     9632,    -4433,   -11362,
+    8192,    -2260,   -10703,     6436,     8192,    -9632,    -4433,    11362,
+    8192,    -6436,    -4433,    11362,    -8191,    -2260,    10703,    -9632,
+    8192,    -9632,     4433,     2260,    -8191,    11362,   -10703,     6436,
+    8192,   -11362,    10703,    -9632,     8191,    -6436,     4433,    -2260,
 ```
+
 
 As we should notice, we are doing 2d IDCT, it can be implemented by 1d IDCT by
 ```
@@ -182,10 +207,8 @@ for (int x = 0; x < 8; ++x) {
     do_id_idct(buff[8*x], out);
 }
 
-A simple method for acceralating is that we could use interger type instead of float or double. To make sure the precision can be kept while doing the multiplications, we should scale it up for intergers.
-
-
 ```
+Keep in mind that the results was scaled up with (1<< 13), it should be scaled down with (1<<13) too. But we did not count the sqrt(N) in the calculation. Put it back with a multiply by ```sqrt(8)/(1<<13)```. Or we can just do the shift part with ```>> 11```. The round up would ignore the left precisions.
 
 Now after we do IDCT for each component in the MCUs, we will get Y U V data seperately.
 
@@ -202,3 +225,5 @@ R = Y + 1.402 (Cr-128)
 G = Y - 0.34414 (Cb-128) - 0.71414 (Cr-128)
 B = Y + 1.772 (Cb-128) 
 ```
+
+Now feed the RGB to SDL, we can see it now.
