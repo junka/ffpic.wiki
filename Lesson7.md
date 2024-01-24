@@ -113,7 +113,11 @@ $$
 
 That's all. We can now write the IDCT functions for decoding now. Since we have 8 * 8 size numbers as samples. 
 
-For a 2-D N * N IDCT/DCT operation, it is a combination N * 1-D N IDCT/DCT operation. Consider a 1-D N=8 IDCT.
+For a 2-D N * N IDCT/DCT operation, it is a combination N * 1-D N IDCT/DCT operation. 
+
+$$F(u,v)=c(u)c(v)\sum_{i=0}^{N-1}{\sum_{j=0}^{N-1}{f(i,j)cos[\frac{(2i+1)\pi}{2N}u]cos[\frac{(2j+1)\pi}{2N}v]}}$$
+
+Consider a 1-D N=8 IDCT.
 
 So 
 $$x0 = \sqrt{\frac{2}{8}}(cos(0) * \frac{1}{\sqrt{2}}X0 + cos(\frac{2\pi}{16}) * X1 + cos(\frac{4\pi}{16}) * X2 + cos(\frac{6\pi}{16}) * X3 + cos(\frac{8\pi}{16}) * X4 + cos(\frac{10\pi}{16}) * X5 + cos(\frac{12\pi}{16}) * X6 + cos(\frac{14\pi}{16}) * X7)$$
