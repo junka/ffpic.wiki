@@ -90,13 +90,13 @@ $$X\left\lbrack k \right\rbrack = \sum_{n = 0}^{N - 1}{x\left\lbrack n \right\rb
 From DFT, we could express a sequence of time samples into a sequence of frequency samples. But complexd value is not convinient for us.
 We should know that any sines and cosines would be fit for the equation. So we can use only the real numbers by make the sines values to 0.
 Put it this way, which is usually called DCT-II:
-$$X[k] = e_k \sum_{n=0}^{N-1}{x_ncos(\frac{2(n+1)k\pi}{2N})}$$
+$$X[k] = e_k \sum_{n=0}^{N-1}{x_ncos(\frac{(2n+1)k\pi}{2N})}$$
 
  
 
 #### IDCT
 It is inverse calculation for the DCT which is almost DCT-III, but need a multuply by sqrt(2/N)
-$$x_n = \sqrt{\frac{2}{N}}\sum_{k=0}^{N-1}X[k]e_kcos(\frac{2(n+1)k\pi}{2N})$$
+$$x_n = \sqrt{\frac{2}{N}}\sum_{k=0}^{N-1}X[k]e_kcos(\frac{(2n+1)k\pi}{2N})$$
 
 
 where the value
@@ -120,36 +120,12 @@ $$F(u,v)=c(u)c(v)\sum_{i=0}^{N-1}{\sum_{j=0}^{N-1}{f(i,j)cos[\frac{(2i+1)\pi}{2N
 Consider a 1-D N=8 IDCT.
 
 So 
-$$x0 = \sqrt{\frac{2}{8}}(cos(0) * \frac{1}{\sqrt{2}}X0 + cos(\frac{2\pi}{16}) * X1 + cos(\frac{4\pi}{16}) * X2 + cos(\frac{6\pi}{16}) * X3 + cos(\frac{8\pi}{16}) * X4 + cos(\frac{10\pi}{16}) * X5 + cos(\frac{12\pi}{16}) * X6 + cos(\frac{14\pi}{16}) * X7)$$
+$$x0 = \sqrt{\frac{2}{8}}(cos(0) * \frac{1}{\sqrt{2}}X0 + cos(\frac{1\pi}{16}) * X1 + cos(\frac{2\pi}{16}) * X2 + cos(\frac{3\pi}{16}) * X3 + cos(\frac{4\pi}{16}) * X4 + cos(\frac{5\pi}{16}) * X5 + cos(\frac{6\pi}{16}) * X6 + cos(\frac{7pi}{16}) * X7)$$
 
-$$ x0= \frac{1}{2}(\frac{1}{\sqrt{2}}X0 + cos(\frac{\pi}{8}) * X1 + cos(\frac{\pi}{4}) * X2 + cos(\frac{3\pi}{8}) * X3 + cos(\frac{\pi}{2}) * X4 + cos(\frac{5\pi}{8}) * X5 + cos(\frac{3\pi}{4}) * X6 + cos(\frac{7\pi}{8}) * X7 )$$
-
-
-Then calculate the x1:
-
-$$ x1 = \frac{1}{2}(\frac{1}{\sqrt{2}}X0 + cos(\frac{\pi}{4}) * X1 + cos(\frac{\pi}{2}) * X2 + cos(\frac{3\pi}{4}) * X3 + cos(\pi) * X4 + cos(5\frac{\pi}{4}) * X5 + cos(\frac{3\pi}{2}) * X6 + cos(\frac{7\pi}{4}) * X7)$$
+$$ x0= [\frac{1}{2\sqrt{2}}, \frac{1}{2}cos(\frac{\pi}{8}), \frac{1}{2}cos(\frac{\pi}{4}), \frac{1}{2}cos(\frac{3\pi}{8}), \frac{1}{2}cos(\frac{\pi}{2}), \frac{1}{2}cos(\frac{5\pi}{8}) \frac{1}{2}cos(\frac{3\pi}{4}), \frac{1}{2}cos(\frac{7\pi}{16})]$$
 
 
-$$ x1 = \frac{1}{2}(\frac{1}{\sqrt{2}}X0 + cos(\frac{\pi}{4}) * X1 + 0 + cos(\frac{3\pi}{4}) * X3 - X4 + cos(\frac{5\pi}{4}) * X5 + 0 + cos(\frac{7\pi}{4}) * X7)$$
-
-Then calculate the x2...x7:
-
-$$ x2= \frac{1}{2}(\frac{1}{\sqrt{2}}X0 + cos(\frac{3\pi}{8}) * X1 + cos(\frac{3\pi}{4}) * X2 + cos(\frac{9\pi}{8}) * X3 + cos(\frac{3\pi}{2}) * X4 + cos(\frac{15\pi}{8}) * X5 + cos(\frac{9\pi}{4}) * X6 + cos(\frac{21\pi}{8}) * X7 )$$
-
-
-$$ x3= \frac{1}{2}(\frac{1}{\sqrt{2}}X0 + cos(\frac{\pi}{2}) * X1 + cos(\pi) * X2 + cos(\frac{3\pi}{2}) * X3 + cos(2\pi) * X4 + cos(\frac{5\pi}{2}) * X5 + cos(3\pi) * X6 + cos(\frac{7\pi}{2}) * X7 )$$
-
-
-$$ x4= \frac{1}{2}(\frac{1}{\sqrt{2}}X0 + cos(\frac{5\pi}{8}) * X1 + cos(\frac{5\pi}{4}) * X2 + cos(\frac{15\pi}{8}) * X3 + cos(\frac{5\pi}{2}) * X4 + cos(\frac{25\pi}{8}) * X5 + cos(\frac{15\pi}{4}) * X6 + cos(\frac{35\pi}{8}) * X7 )$$
-
-
-$$ x5= \frac{1}{2}(\frac{1}{\sqrt{2}}X0 + cos(\frac{3\pi}{4}) * X1 + cos(\frac{3\pi}{2}) * X2 + cos(\frac{9\pi}{4}) * X3 + cos(3\pi) * X4 + cos(\frac{15\pi}{4}) * X5 + cos(\frac{9\pi}{2}) * X6 + cos(\frac{21\pi}{4}) * X7 )$$
-
-
-$$ x6= \frac{1}{2}(\frac{1}{\sqrt{2}}X0 + cos(\frac{7\pi}{8}) * X1 + cos(\frac{7\pi}{4}) * X2 + cos(\frac{21\pi}{8}) * X3 + cos(\frac{7\pi}{2}) * X4 + cos(\frac{35\pi}{8}) * X5 + cos(\frac{21\pi}{4}) * X6 + cos(\frac{49\pi}{8}) * X7 )$$
-
-
-$$ x7= \frac{1}{2}(\frac{1}{\sqrt{2}}X0 + cos(\pi) * X1 + cos(2\pi) * X2 + cos(3\pi) * X3 + cos(4\pi) * X4 + cos(5\pi) * X5 + cos(6\pi) * X6 + cos(7\pi) * X7 )$$
+Then calculate the x1 to x7 as x0
 
 we can precompute the cos value for accerlating IDCT functions, using python do the calculation:
 
