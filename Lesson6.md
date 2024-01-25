@@ -111,11 +111,15 @@ As a start, we should know the process of a DCT-basded decoder, see itu-t81 Figu
 entropy decoding -> dequantation -> IDCT -> data merging/ up sample -> YUV to RGB 
 ```
 
-So the first step is that we have to do huffman decoding for the data.
+So the first step is that we have to do huffman decoding for the data. Itu 81 F.2.2 Baseline Huffman Decoding procedures give us some procedures. However it is not that easy to understand if you did not know the basis of huffman coding.
 
-See DHT structure and we can get the the table class/id, and symbol number and symbols for each component.
+What is huffman coding? In simple words, sort the symbols by the order of frequency and then encode them with variable length codecs. The more frequent the symbol shows, the shorter the codec should be. The encoding process is like build a tree. Left child code should be 0 and right child code should be 1. Then parent frequency should be the sum of their children. And do it recursively you can get a tree with all symbols. Read all the bits from root to leaf is a codec for the leaf.
+
+See DHT structure and we can get the the table class/id, and symbol number and symbols for each component. It has 16 bytes storing the numbers for each length of symbol codec starting from length 1 not 0.
 
 For example, YUV each has one AC huffman table and one DC huffman table. And U V will share the same huffman table. Then we will get four DHT.
+
+One of the DHT is like ```FF C4 00 1D 00 00 02 02 03 01 01 01 00 00 00 00 00 00 00 00 00 03 04 02 05 01 06 07 00 08 09```, put it in a readable format:
 ```
 DC DHT 0: 00 02 02 03 01 01 01 00 00 00 00 00 00 00 00 00 
 1: 
@@ -134,61 +138,86 @@ DC DHT 0: 00 02 02 03 01 01 01 00 00 00 00 00 00 00 00 00
 14: 
 15: 
 16: 
-
-DC DHT 1: 00 02 03 01 01 01 00 00 00 00 00 00 00 00 00 00 
-1: 
-2: 1 2 
-3: 0 3 4 
-4: 5 
-5: 6 
-6: 7 
-7: 
-8: 
-9: 
-10: 
-11: 
-12: 
-13: 
-14: 
-15: 
-16: 
-
-AC DHT 0: 00 02 02 01 03 03 03 02 04 03 07 02 06 02 00 07 
-1: 
-2: 1 2 
-3: 3 11 
-4: 4 
-5: 0 5 21 
-6: 12 31 41 
-7: 6 51 61 
-8: 13 22 
-9: 14 71 81 91 
-10: 7 32 a1 
-11: 15 23 42 b1 c1 d1 f0 
-12: 52 e1 
-13: 8 16 24 33 62 f1 
-14: 43 72 
-15: 
-16: 17 82 25 34 73 74 b2 
-
-AC DHT 1: 00 02 02 01 03 02 04 04 05 04 03 00 02 03 00 00 
-1: 
-2: 0 1 
-3: 2 11 
-4: 3 
-5: 4 12 21 
-6: 5 31 
-7: 13 22 41 51 
-8: 61 71 81 f0 
-9: 6 32 91 a1 c1 
-10: 14 23 b1 d1 
-11: 15 e1 f1 
-12: 
-13: 33 42 
-14: 16 52 62 
-15: 
-16: 
 ```
-The DHT will store the huffman codec in the order of codec symbol length.
-
-
+Then we can build a codec table for lookup.
+```
+uint8_t symbols[1<<16]; // hold all the codec
+uint8_t bitlen[1<<16];  // hold the real codec length
+```
+A trick for speed up the lookup, we will make it like below, explain why we can do this later. With this kind of table, we can always read 16bits from stream and know the codec and bits it should cosume. Then put the unused bits back to the stream.
+```
+fast lookup table:
+       idx.  codec.   bits.
+        0       3       2
+        1       3       2
+        2       3       2
+        3       3       2
+        4       3       2
+        5       3       2
+        6       3       2
+        7       3       2
+        8       3       2
+        9       3       2
+        10      3       2
+        11      3       2
+        12      3       2
+        13      3       2
+        14      3       2
+        15      3       2
+        16      3       2
+        17      3       2
+        18      3       2
+        19      3       2
+        20      3       2
+        21      3       2
+        22      3       2
+        23      3       2
+        24      3       2
+        25      3       2
+        26      3       2
+        27      3       2
+        28      3       2
+        29      3       2
+        30      3       2
+        31      3       2
+        32      3       2
+        33      3       2
+        34      3       2
+        35      3       2
+        36      3       2
+        37      3       2
+        38      3       2
+        39      3       2
+        40      3       2
+        41      3       2
+        42      3       2
+        43      3       2
+        44      3       2
+        45      3       2
+        46      3       2
+        47      3       2
+        48      3       2
+        49      3       2
+        50      3       2
+        51      3       2
+        52      3       2
+        53      3       2
+        54      3       2
+        55      3       2
+        56      3       2
+        57      3       2
+        58      3       2
+        59      3       2
+        60      3       2
+        61      3       2
+        62      3       2
+        63      3       2
+        64      4       2
+        65      4       2
+        66      4       2
+        67      4       2
+        68      4       2
+        69      4       2
+        ......
+```
+Why can we do the table like this? Jpeg is using ```Canonical Huffman Code```.
