@@ -139,15 +139,34 @@ DC DHT 0: 00 02 02 03 01 01 01 00 00 00 00 00 00 00 00 00
 15: 
 16: 
 ```
-Then we can build a codec table for lookup.
+
+Jpeg is using ```Canonical Huffman Code```. It will follow three rules:
+- first symbol must be 0, For example consider the length 3 then the codec is 000.
+- codecs should be continous with the same length of codecs
+- first codec with length j+1 should be calculated from last codec with length j. ```C(j+1) = (Cj + 1) << 1```. For example, last codec in 2 bits is 01 and the next codec is 3 bits, then it is 100. If we did not have codec in 3 bits. The next codec is 4 bits, then the codec should be ```C(j+k) = (Cj + 1) << k```, which is 1000.
+Then we can build a codec table for lookup. Basicly we can build a table for like
 ```
-uint8_t symbols[1<<16]; // hold all the codec
-uint8_t bitlen[1<<16];  // hold the real codec length
+symbols. 3,  4,   2,   5,   1,    6,    7,     0,      8,      9
+codec.   00, 01, 100, 101, 1100, 1101, 1110,  11110,  111110, 1111110
 ```
-A trick for speed up the lookup, we will make it like below, explain why we can do this later. With this kind of table, we can always read 16bits from stream and know the codec and bits it should cosume. Then put the unused bits back to the stream.
+It would require a bitstream operator that could control the read bits from stream bytes. When we see a byte 01100101 in stream, check the table, we can know it is 4, 2, 5 three symbols there. We can do the lookup like
+```
+uint8_t symbols[]; // hold all the symbols
+uint8_t codecs[];  // hold all the codec
+
+let c = 0
+while bitlen of c < max bitlen
+    read 1 bit and append it to c, so c = c << 1 | read_bit()
+    for each of the codecs, compare the symbols:
+        if c == codecs[i]:
+            return symbols[i]
+    bitlen of c ++
+```
+
+A trick for speed up the lookup, we will make it like below. With this kind of table, we can always read 16bits or 8bits from stream and know the codec and bits it should cosume. Then put the unused bits back to the stream. If we consider save some memory for decoding, like we can read 8 bits and build the fast table in 256 entries. If we do have symbol codec with length greater than 8, we can still use the slow way like above.
 ```
 fast lookup table:
-       idx.  codec.   bits.
+       codec.  symbol.   bits.
         0       3       2
         1       3       2
         2       3       2
@@ -220,4 +239,19 @@ fast lookup table:
         69      4       2
         ......
 ```
-Why can we do the table like this? Jpeg is using ```Canonical Huffman Code```.
+Why can we do the table like this?  As the codec for symbols 3 is ``00``, so any byte start with two 00 bits could consider to be a symbol 3. From 64 which is 01000000 in binary format, we can know that the begining two bits is 01 and it should be codec for symbol 4.
+In this way, we can fill the sparse table. It will be a full index table then. So just read 8 bits and than we know the real symbol and bits it should use, the bitstream operator should make a mark that only 2 bits of the the byte is used, when we read next byte, concat them to the rest 6 bits of last read. Look it up in the table again and get the next symbol and bits it uses.
+
+
+The presuedo code for fast decoding is simple
+```
+    build lookup tree for DHT
+    index = read_n_bits
+    codec, bits = lookup_table[index]
+    step back bits
+    return the codec
+```
+
+Now prepare for the real decoding is ready.
+
+After the huffman entropy decoding, what we got is 1 DC and 63 AC coefficients for each MCU component.
