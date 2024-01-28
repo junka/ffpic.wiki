@@ -255,3 +255,5 @@ The presuedo code for fast decoding is simple
 Now prepare for the real decoding is ready.
 
 After the huffman entropy decoding, what we got is 1 DC and 63 AC coefficients for each MCU component.
+
+For 1 DC coefficient and 63 AC coefficients, they will use different DHTs. And what's more, the DC coefficient will be encoded with VLC again for the delta value between previous DC and current DC value.
