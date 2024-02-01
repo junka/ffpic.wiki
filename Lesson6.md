@@ -257,3 +257,7 @@ Now prepare for the real decoding is ready.
 After the huffman entropy decoding, what we got is 1 DC and 63 AC coefficients for each MCU component.
 
 For 1 DC coefficient and 63 AC coefficients, they will use different DHTs. And what's more, the DC coefficient will be encoded with VLC again for the delta value between previous DC and current DC value.
+
+See F.1.1.5.1 / F.1.2.1.1, DC DIFF = ZZ(0) - PRED.  ZZ(0) means the zigzag sequence index 0 coefficient which is the real DC value. When we see DRI, the PRED is initialize to 0. 
+
+
