@@ -96,7 +96,7 @@ $$X[k] = e_k \sum_{n=0}^{N-1}{x_ncos(\frac{(2n+1)k\pi}{2N})}$$
 
 #### IDCT
 It is inverse calculation for the DCT which is almost DCT-III, but need a multuply by sqrt(2/N)
-$$x_n = \sqrt{\frac{2}{N}}\sum_{k=0}^{N-1}X[k]e_kcos(\frac{(2n+1)k\pi}{2N})$$
+$$x_n = \sum_{k=0}^{N-1}X[k]e_kcos(\frac{(2n+1)k\pi}{2N})$$
 
 
 where the value
@@ -154,7 +154,7 @@ double T = {
 
 ```
 
-Also we can a trick here, save the results not in double float but in integers. This can speed up the multiplications.
+Also we can use a trick here, save the results not in double float but in integers. This can speed up the multiplications.
 
 We can precompute the cos values for accerlating IDCT functions, using python do the calculation:
 
