@@ -117,42 +117,9 @@ For a 2-D N * N IDCT/DCT operation, it is a combination N * 1-D N IDCT/DCT opera
 
 $$F(u,v)=c(u)c(v)\sum_{i=0}^{N-1}{\sum_{j=0}^{N-1}{f(i,j)cos[\frac{(2i+1)\pi}{2N}u]cos[\frac{(2j+1)\pi}{2N}v]}}$$
 
-Consider a 1-D N=8 IDCT.
-
-So 
-$$x0 = \sqrt{\frac{2}{8}}(cos(0) * \frac{1}{\sqrt{2}}X0 + cos(\frac{\pi}{16}) * X1 + cos(\frac{2\pi}{16}) * X2 + cos(\frac{3\pi}{16}) * X3 + cos(\frac{4\pi}{16}) * X4 + cos(\frac{5\pi}{16}) * X5 + cos(\frac{6\pi}{16}) * X6 + cos(\frac{7pi}{16}) * X7)$$
-
-$$ x0= \begin{bmatrix}
-\frac{1}{2\sqrt{2}} &\frac{1}{2}cos(\frac{\pi}{16}) & \frac{1}{2}cos(\frac{2\pi}{16}) & \frac{1}{2}cos(\frac{3\pi}{16}) & \frac{1}{2}cos(\frac{4\pi}{16}) & \frac{1}{2}cos(\frac{5\pi}{16}) & \frac{1}{2}cos(\frac{6\pi}{16}) & \frac{1}{2}cos(\frac{7\pi}{16})
-\end{bmatrix} \times
-\begin{bmatrix} 
-X0 \\
-X1 \\
-X2 \\
-X3 \\
-X4 \\
-X5 \\
-X6 \\
-X7 \\ 
-\end{bmatrix}$$
 
 
-Then do the same calculation for x1 to x7 as x0, 
-```
-double T = {
-    0.3535533905932738, 0.4903926402016152, 0.46193976625564337, 0.4157348061512726, 0.3535533905932738, 0.27778511650980114, 0.19134171618254492, 0.09754516100806415,
-......
-};
-```
 
-the result * sqrt(N) would be like
-```
-double T = {
-    1.0000000000000002, 1.3870398453221475, 1.3065629648763766, 1.1758756024193588, 1.0000000000000002, 0.7856949583871023, 0.5411961001461971, 0.27589937928294306,
-    ......
-};
-
-```
 
 Also we can use a trick here, save the results not in double float but in integers. This can speed up the multiplications.
 
