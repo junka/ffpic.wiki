@@ -92,6 +92,14 @@ We should know that any sines and cosines would be fit for the equation. So we c
 Put it this way, which is usually called DCT-II:
 $$X[k] = e_k \sum_{n=0}^{N-1}{x_ncos(\frac{(2n+1)k\pi}{2N})}$$
 
+where the value
+
+$$
+e_k=\begin{cases}
+    \sqrt{\frac{1}{N}}&, k = 0 \\
+    \sqrt{\frac{2}{N}}&, otherwise
+    \end{cases}
+$$
  
 
 #### IDCT
