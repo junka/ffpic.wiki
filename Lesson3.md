@@ -1,5 +1,7 @@
 Lesson3: RLE compression for BMP
 
+Lesson 3： RLE压缩BMP
+
 [RLE](https://en.wikipedia.org/wiki/Run-length_encoding)
 
 put it in few words 
@@ -7,20 +9,39 @@ put it in few words
 for original data like 
 ```WWWWWWWWWWWWBWWWWWWWWWWWWBBBWWWWWWWWWWWWWWWWWWWWWWWWBWWWWWWWWWWWWWW```
 
-count the repeated words and save data as
+count the repeated words and save data in format len+charactor as
 ```12W1B12W3B24W1B14W```
+
+
+简单来说，对于原始数据
+```WWWWWWWWWWWWBWWWWWWWWWWWWBBBWWWWWWWWWWWWWWWWWWWWWWWWBWWWWWWWWWWWWWW```
+
+计算其中的重复的字符数目，并表示成 长度+字符的形式
+```WWWWWWWWWWWWBWWWWWWWWWWWWBBBWWWWWWWWWWWWWWWWWWWWWWWWBWWWWWWWWWWWWWW```
+
 
 ---
 
-In the last lesson, we treat BMP as non-compressed RGB data, just read the data and feed it to SDL api for display.
+In the previous lesson, we treat BMP as non-compressed RGB data, just read the data and feed it to SDL api for display.
+
+在上一课中，我们是将bmp的数据作为未压缩的RGB数据，仅仅是读取数据然后直接交给了SDL去显示了。
 
 However for a bmp, it could use RLE for compression. 
 
+但是对于bmp，它可能是用RLE来做压缩的。
+
 For a bmp with palette, especially when it is a greyscale picture. The pixels data is the index number of color table entries.
+
+一个使用调色板的bmp，尤其当它是灰度图，那么像素数据是用调色板的颜色编号来表示的。
 
 For RLE in bmp format, see the last part of [BMP](https://github.com/junka/ffpic/wiki/BMP-format). 
 
+对于RLE的格式，看[BMP](https://github.com/junka/ffpic/wiki/BMP-format)最后一部分。
+
 For 8 bit RLE pseudo code is like:
+
+8bit的RLE解码的伪代码如下：
+
 ```
 read first byte as n
 if n > 0:
@@ -42,27 +63,44 @@ else if n == 0:
 ---
 For RLE 4bit compression, it also uses encoded and absolute modes. 
 
+4bit RLE的压缩，额外存在编码模式和绝对模式。
+
 In **encoded mode**, the first byte of the pair contains the number of pixels to be drawn using the color indexes in the second byte. **The second byte contains two color indexes**, one in its high-order nibble (that is, its low-order four bits) and one in its low-order nibble. The first of the pixels is drawn using the color specified by the high-order nibble, the second is drawn using the color in the low-order nibble, the third is drawn with the color in the high-order nibble, and so on, until all the pixels specified by the first byte have been drawn.
+
+在**编码模式**下，第一个字节表示后一个字节所代表的像素所重复的次数。第二个字节实际上包含两个色彩编号。一个是高4bit表示，一个是底4bit表示。当解码绘制时，按照第一个像素，第二个像素，第一个像素... 如此重复，直至第一个字节所表示的重复次数都解码绘制完成。
 
 In **absolute mode**, the first byte contains zero, the second byte contains the number of color indexes that follow, and subsequent bytes contain color indexes in their high- and low-order nibbles, one color index for each pixel. In absolute mode, each run must be aligned on a word boundary. The end-of-line, end-of-bitmap, and delta escapes also apply to BI_RLE4.
 
+在**绝对模式**下，第一个字节是0，第二个字节表示的是色彩编号，用高4bit，然后低4bit来表示每个像素。在此模式下，每次解码都应当已word为边界对齐。每行结束、图片结束、还有delta 空也需要按照RLE4来解码。
 
 An example is  ```03 04 05 06 00 06 45 56 67 00 04 78 00 02 05 01 04 78 00 00 09 1E 00 01```
 This bitmap is interpreted as follows:
 
-- 03 04: Encoded mode, specifying 3 pixels with the value in 0x04, the pixels are 0, 4, 0.
-- 05 06: Encoded mode, specifying 5 pixels with the value in 0x06, the pixels are 0, 6, 0, 6, 0
-- 00 06 45 56 67 00: Absolute mode, specifying 6 pixels with the values 4, 5, 5, 6, 6, 7 padded to a word boundary.
-- 04 78: Encoded mode, specifying 4 pixels with the value in 0x78. the pixels are 7, 8, 7, 8
-- 00 02 05 01: Encoded mode, specifying a new relative position 5 pixels to the right and 1 line down.
-- 04 78: Encoded mode, specifying 4 pixels with the value in 0x78, the pixels are 7, 8, 7, 8
-- 00 00: Encoded mode, specifying the end of a line.
-- 09 1E: Encoded mode, specifying 9 pixels with the value in 0x1E, the pixels are 1 E 1 E 1 E 1 E 1
-- 00 01: Encoded mode, specifying the end of the bitmap.
+一个例子 ```03 04 05 06 00 06 45 56 67 00 04 78 00 02 05 01 04 78 00 00 09 1E 00 01``` 解码后是如下：
 
+- 03 04: Encoded mode, specifying 3 pixels with the value in 0x04, the pixels are 0, 4, 0.
+编码模式，表示3个像素，分别是0， 4， 0
+- 05 06: Encoded mode, specifying 5 pixels with the value in 0x06, the pixels are 0, 6, 0, 6, 0
+编码模式，表示6个像素，分别是0, 6, 0, 6, 0
+- 00 06 45 56 67 00: Absolute mode, specifying 6 pixels with the values 4, 5, 5, 6, 6, 7 padded to a word boundary.
+绝对模式，6个像素，4, 5, 5, 6, 6, 7，因为需要对其word，所以有00
+- 04 78: Encoded mode, specifying 4 pixels with the value in 0x78. the pixels are 7, 8, 7, 8
+编码模式，4个像素，7，8，7，8
+- 00 02 05 01: Encoded mode, specifying a new relative position 5 pixels to the right and 1 line down.
+编码模式，表示一个新的位置，向右移5个像素，向下移一行
+- 04 78: Encoded mode, specifying 4 pixels with the value in 0x78, the pixels are 7, 8, 7, 8
+编码模式，4个像素，7，8，7，8
+- 00 00: Encoded mode, specifying the end of a line.
+编码模式，行结尾
+- 09 1E: Encoded mode, specifying 9 pixels with the value in 0x1E, the pixels are 1 E 1 E 1 E 1 E 1
+编码模式，9个像素， 1 E 1 E 1 E 1 E 1
+- 00 01: Encoded mode, specifying the end of the bitmap.
+编码模式，图片结尾。
 
 
 For 4 bit RLE pseudo code is like:
+
+4bit的RLE解码伪代码如下：
 
 ```
 read first byte as n
@@ -86,11 +124,15 @@ else if n == 0:
 
 Then feed the decoded data to SDL for display.
 
+之后将解码的数据喂给SDL显示
+
 This lesson shows that BMP could use RLE for compression. It is a start in image compression.
+
+本节课展示了BMP使用RLE来压缩数据，可以看作开始涉及图像压缩了。
 
 ---
 
-The full code is below
+The full code is below 完整代码如下
 ```
 #include <stdint.h>
 #include <stdio.h>
