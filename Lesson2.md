@@ -1,6 +1,10 @@
 First we need to parse the BMP format, see [BMP](BMP-format) for format information.
 
+首先我们需要解析BMP文件格式，细节参看[BMP](BMP-format)
+
 Header 14 bytes
+
+文件头 14 字节
 
 ```
 #pragma pack(push, 2)
@@ -14,6 +18,8 @@ struct bmp_file_header {
 ```
 
 InfoHeader 40 bytes
+
+信息头40字节
 
 ```
 struct bmp_info_header {
@@ -34,6 +40,9 @@ struct bmp_info_header {
 ```
 
 Well, for now it is good enough to parse the data from sample.bmp
+
+现在的信息足够我们去解析sample.bmp中的数据了。
+
 ```
     FILE *f = fopen(filename, "rb");
     fread(&b->file_header, sizeof(struct bmp_file_header ), 1, f);
@@ -56,10 +65,17 @@ Well, for now it is good enough to parse the data from sample.bmp
 That's it, we now have the pixels in the data array. Now we can feed the pixels to some module to display.
 In case we have different bmp files with different depth or compression, the code should be modified accordingly.
 
+好了，现在像素数据都被我们保存在了data的数组里。现在可以将像素数据喂给显示模块了。
+如果我们有不同的深度或者压缩方式的bmp文件，上面的代码也需要做相应的修改。
+
 ---
 SDL2 is what we can use to easily draw picture.
 
+我们可以是SDL2来简单画图显示这个图片。
+
 A fully simple sample to render bmp picture is below.
+
+完整绘制bmp图片的例子如下：
 
 ```
 #include <stdio.h>
